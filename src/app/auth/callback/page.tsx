@@ -14,10 +14,48 @@ export default function AuthCallbackPage() {
 
   useEffect(() => {
     let active = true;
-    const code = new URLSearchParams(window.location.search).get("code");
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const providerError = params.get("error") || params.get("error_description");
+
+    const hasActiveSession = () =>
+      new Promise<boolean>((resolve) => {
+        let settled = false;
+        let timeoutId: number | undefined;
+        let unsubscribe: (() => void) | undefined;
+
+        const finish = (hasSession: boolean) => {
+          if (settled) return;
+          settled = true;
+          if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+          unsubscribe?.();
+          resolve(hasSession);
+        };
+
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (session) finish(true);
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+
+        timeoutId = window.setTimeout(() => finish(false), 2500);
+
+        void supabase.auth.getSession().then(({ data: sessionData }) => {
+          if (sessionData.session) finish(true);
+        });
+      });
 
     const finishSignIn = async () => {
-      if (!code) {
+      if (!code || providerError) {
+        const signedIn = await hasActiveSession();
+        if (!active) return;
+
+        if (signedIn) {
+          setMessage("Loading your campus workspace…");
+          setExchangeComplete(true);
+          return;
+        }
+
+        setMessage("Sign-in could not be completed. Returning to login…");
         router.replace("/login?error=oauth_callback");
         return;
       }
@@ -26,6 +64,15 @@ export default function AuthCallbackPage() {
       if (!active) return;
 
       if (error) {
+        const signedIn = await hasActiveSession();
+        if (!active) return;
+
+        if (signedIn) {
+          setMessage("Loading your campus workspace…");
+          setExchangeComplete(true);
+          return;
+        }
+
         setMessage("Sign-in could not be completed. Returning to login…");
         router.replace("/login?error=oauth_callback");
         return;

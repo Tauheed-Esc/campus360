@@ -37,13 +37,14 @@ const demoAccounts = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setCurrentRole, setCurrentUserId, currentUser } = useApp();
+  const { setCurrentRole, setCurrentUserId, currentUser, authLoading } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [oauthLoading, setOauthLoading] = useState<"google" | null>(null);
 
   const handleLogin = (role: "student" | "staff" | "admin") => {
+    setError(null);
     setCurrentUserId(
       role === "student" ? "student-1" : role === "staff" ? "staff-1" : "admin-1"
     );
@@ -52,15 +53,24 @@ export default function LoginPage() {
   };
 
   React.useEffect(() => {
+    if (authLoading) return;
+
     const queryError = new URLSearchParams(window.location.search).get("error");
-    if (queryError) {
-      const messages: Record<string, string> = {
-        oauth_callback: "OAuth sign-in was cancelled or rejected. Please try again.",
-        oauth_session: "We could not load your campus profile. Please try again.",
-      };
-      setError(messages[queryError] ?? "Sign-in failed. Please try again.");
+    if (!queryError) return;
+
+    if (currentUser) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      router.replace("/dashboard");
+      return;
     }
-  }, []);
+
+    const messages: Record<string, string> = {
+      oauth_callback: "OAuth sign-in was cancelled or rejected. Please try again.",
+      oauth_session: "We could not load your campus profile. Please try again.",
+    };
+    setError(messages[queryError] ?? "Sign-in failed. Please try again.");
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, [authLoading, currentUser, router]);
 
   React.useEffect(() => {
     if (currentUser) {
