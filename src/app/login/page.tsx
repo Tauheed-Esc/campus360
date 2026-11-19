@@ -42,6 +42,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [oauthLoading, setOauthLoading] = useState<"google" | "facebook" | null>(null);
+  const [oauthNotice, setOauthNotice] = useState<string | null>(null);
+  const [isEmbedded, setIsEmbedded] = useState(false);
 
   const handleLogin = (role: "student" | "staff" | "admin") => {
     setCurrentUserId(
@@ -50,6 +52,14 @@ export default function LoginPage() {
     setCurrentRole(role);
     router.push("/dashboard");
   };
+
+  React.useEffect(() => {
+    try {
+      setIsEmbedded(window.self !== window.top);
+    } catch {
+      setIsEmbedded(true);
+    }
+  }, []);
 
   React.useEffect(() => {
     const queryError = new URLSearchParams(window.location.search).get("error");
@@ -76,15 +86,37 @@ export default function LoginPage() {
 
   const handleOAuthSignIn = async (provider: "google" | "facebook") => {
     setError(null);
+    setOauthNotice(null);
     setOauthLoading(provider);
+
     const redirectTo = new URL("/auth/callback", window.location.origin).href;
-    const { error: authError } = await supabase.auth.signInWithOAuth({
+    const useTopLevelTab = isEmbedded;
+    const popup = useTopLevelTab ? window.open("", "_blank") : null;
+
+    const { data, error: authError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo },
+      options: { redirectTo, skipBrowserRedirect: useTopLevelTab },
     });
+
     if (authError) {
+      popup?.close();
       setError(authError.message);
       setOauthLoading(null);
+      return;
+    }
+
+    if (useTopLevelTab) {
+      if (popup && data?.url) {
+        popup.opener = null;
+        popup.location.href = data.url;
+      } else if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+      setOauthNotice(
+        `${provider === "google" ? "Google" : "Facebook"} sign-in opened in a new tab. Complete it there, then return to this preview.`
+      );
+      setOauthLoading(null);
+      return;
     }
   };
 
@@ -177,12 +209,22 @@ export default function LoginPage() {
                     {error}
                   </div>
                 )}
+                {oauthNotice && (
+                  <div className="text-xs text-[#00D4FF] bg-[#00D4FF]/10 border border-[#00D4FF]/20 rounded-xl px-3 py-2">
+                    {oauthNotice}
+                  </div>
+                )}
                 <Button type="submit" className="w-full" size="lg">
                   Sign In
                 </Button>
               </form>
 
               <div className="mt-5 space-y-2">
+                {isEmbedded && (
+                  <p className="text-[11px] text-muted-foreground/60 text-center">
+                    Google/Facebook sign-in opens in a new tab inside the preview.
+                  </p>
+                )}
                 <Button
                   type="button"
                   variant="outline"
