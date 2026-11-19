@@ -45,7 +45,8 @@ export default function AdminDashboard() {
     );
     return allUpdates
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 8);
+      .slice(0, 8)
+      .map((update, index) => ({ ...update, activityKey: `${update.complaintId}-${update.id}-${index}` }));
   }, [complaints]);
 
   const staffMembers = useMemo(() => {
@@ -168,7 +169,7 @@ export default function AdminDashboard() {
             <div className="space-y-2">
               {recentActivity.map((update) => (
                 <div
-                  key={update.id}
+                  key={update.activityKey}
                   className="flex items-start gap-3 p-2 rounded-xl bg-white/[0.02] border border-white/[0.06]"
                 >
                   <div className="flex-1 min-w-0">
