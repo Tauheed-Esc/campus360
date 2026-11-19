@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Chrome, Facebook } from "lucide-react";
+import { Chrome } from "lucide-react";
 
 const demoAccounts = [
   {
@@ -41,7 +41,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [oauthLoading, setOauthLoading] = useState<"google" | "facebook" | null>(null);
+  const [oauthLoading, setOauthLoading] = useState<"google" | null>(null);
 
   const handleLogin = (role: "student" | "staff" | "admin") => {
     setCurrentUserId(
@@ -74,12 +74,12 @@ export default function LoginPage() {
     handleLogin(role);
   };
 
-  const handleOAuthSignIn = async (provider: "google" | "facebook") => {
+  const handleGoogleSignIn = async () => {
     setError(null);
-    setOauthLoading(provider);
+    setOauthLoading("google");
     const redirectTo = new URL("/auth/callback", window.location.origin).href;
     const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider,
+      provider: "google",
       options: { redirectTo },
     });
     if (authError) {
@@ -182,26 +182,16 @@ export default function LoginPage() {
                 </Button>
               </form>
 
-              <div className="mt-5 space-y-2">
+              <div className="mt-5">
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
                   disabled={oauthLoading !== null}
-                  onClick={() => void handleOAuthSignIn("google")}
+                  onClick={() => void handleGoogleSignIn()}
                 >
                   <Chrome className="h-4 w-4" />
                   {oauthLoading === "google" ? "Redirecting to Google…" : "Continue with Google"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
-                  disabled={oauthLoading !== null}
-                  onClick={() => void handleOAuthSignIn("facebook")}
-                >
-                  <Facebook className="h-4 w-4" />
-                  {oauthLoading === "facebook" ? "Redirecting to Facebook…" : "Continue with Facebook"}
                 </Button>
               </div>
 
