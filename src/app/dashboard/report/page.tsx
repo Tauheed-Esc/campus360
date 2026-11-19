@@ -49,7 +49,7 @@ export default function ReportIssuePage() {
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target;
-      setForm((prev) => ({ ...prev, [name]: value }));
+      setForm((prev) => ({ ...prev, [name as keyof typeof prev]: value as never }));
     },
     []
   );

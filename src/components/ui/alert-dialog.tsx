@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 const AlertDialogPortal = AlertDialogPrimitive.Portal;
-const AlertDialogAction = AlertDialogPrimitive.Action;
-const AlertDialogCancel = AlertDialogPrimitive.Cancel;
 
 const AlertDialogOverlay = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Overlay>,
@@ -81,8 +79,6 @@ export {
   AlertDialog,
   AlertDialogTrigger,
   AlertDialogPortal,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogOverlay,
   AlertDialogContent,
   AlertDialogHeader,
