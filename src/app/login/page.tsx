@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Chrome } from "lucide-react";
+import { GoogleLogo } from "@/components/google-logo";
 
 const demoAccounts = [
   {
@@ -190,7 +190,7 @@ export default function LoginPage() {
                   disabled={oauthLoading !== null}
                   onClick={() => void handleGoogleSignIn()}
                 >
-                  <Chrome className="h-4 w-4" />
+                  <GoogleLogo className="h-4 w-4" />
                   {oauthLoading === "google" ? "Redirecting to Google…" : "Continue with Google"}
                 </Button>
               </div>
