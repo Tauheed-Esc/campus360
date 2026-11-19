@@ -133,7 +133,7 @@ export default function ReportIssuePage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-transparent">
       <div className="max-w-7xl mx-auto p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -197,7 +197,7 @@ export default function ReportIssuePage() {
             {/* Issue Title */}
             <div>
               <label htmlFor="issueTitle" className="block text-sm font-medium text-foreground/90 mb-2">
-                Issue Title <span className="text-red-500">*</span>
+                Issue Title <span className="text-[#FF647C]">*</span>
               </label>
               <Input
                 id="issueTitle"
@@ -213,7 +213,7 @@ export default function ReportIssuePage() {
             {/* Description */}
             <div>
               <label htmlFor="issueDescription" className="block text-sm font-medium text-foreground/90 mb-2">
-                Description <span className="text-red-500">*</span>
+                Description <span className="text-[#FF647C]">*</span>
               </label>
               <Textarea
                 id="issueDescription"
@@ -228,7 +228,7 @@ export default function ReportIssuePage() {
             {/* Category */}
             <div>
               <label htmlFor="category" className="block text-sm font-medium text-foreground/90 mb-2">
-                Category <span className="text-red-500">*</span>
+                Category <span className="text-[#FF647C]">*</span>
               </label>
               <Select
                 onValueChange={(val) => setForm((prev) => ({ ...prev, category: val as Category }))}

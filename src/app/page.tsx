@@ -17,7 +17,7 @@ export default function Home() {
   }, [currentRole, router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center bg-[#080B16]">
       <div className="text-muted-foreground">Loading...</div>
     </div>
   );
