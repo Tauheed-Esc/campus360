@@ -7,9 +7,7 @@ export type ComplaintStatus =
   | "In Progress"
   | "Resolved"
   | "Closed"
-  | "Reopened"
-  | "Pending"
-  | "Completed";
+  | "Reopened";
 
 export type Priority = "Low" | "Medium" | "High" | "Critical";
 
