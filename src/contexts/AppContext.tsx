@@ -62,6 +62,7 @@ interface AppContextValue extends AppState {
   updateProfile: (id: string, profile: Partial<Profile>) => void;
   deleteProfile: (id: string) => void;
   currentUser: Profile | null;
+  authLoading: boolean;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -75,6 +76,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     useState<Notification[]>(demoNotifications);
   const [currentRole, setCurrentRole] = useState<Role | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  const updateCurrentRole = useCallback((role: Role | null) => {
+    setCurrentRole(role);
+    setAuthLoading(false);
+  }, []);
 
   const currentUser = useMemo(
     () => profiles.find((p) => p.id === currentUserId) ?? null,
@@ -89,6 +96,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (active) {
           setCurrentRole(null);
           setCurrentUserId(null);
+          setAuthLoading(false);
         }
         return;
       }
@@ -114,14 +122,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setProfiles((prev) => [profile, ...prev.filter((item) => item.id !== profile.id)]);
         setCurrentUserId(profile.id);
         setCurrentRole(profile.role);
+        setAuthLoading(false);
       }
     };
 
     supabase.auth.getSession().then(({ data }) => {
       void loadSessionProfile(data.session?.user ?? null);
+    }).catch(() => {
+      if (active) setAuthLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) setAuthLoading(true);
       void loadSessionProfile(session?.user ?? null);
     });
 
@@ -386,7 +398,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     tasks,
     notifications,
     analytics,
-    setCurrentRole,
+    setCurrentRole: updateCurrentRole,
     setCurrentUserId,
     addComplaint,
     updateComplaintStatus,
@@ -405,6 +417,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateProfile,
     deleteProfile,
     currentUser,
+    authLoading,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

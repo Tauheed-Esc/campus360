@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useApp } from "@/contexts/AppContext";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const { authLoading, currentRole } = useApp();
+  const [exchangeComplete, setExchangeComplete] = useState(false);
   const [message, setMessage] = useState("Completing sign-in…");
 
   useEffect(() => {
     let active = true;
-    const code = searchParams.get("code");
+    const code = new URLSearchParams(window.location.search).get("code");
 
     const finishSignIn = async () => {
       if (!code) {
@@ -28,14 +30,31 @@ export default function AuthCallbackPage() {
         router.replace("/login?error=oauth_callback");
         return;
       }
-      router.replace("/dashboard");
+
+      setMessage("Loading your campus workspace…");
+      setExchangeComplete(true);
     };
 
     void finishSignIn();
     return () => {
       active = false;
     };
-  }, [router, searchParams]);
+  }, [router]);
+
+  useEffect(() => {
+    if (!exchangeComplete || authLoading) return;
+
+    if (currentRole) {
+      router.replace("/dashboard");
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      router.replace("/login?error=oauth_session");
+    }, 8000);
+
+    return () => window.clearTimeout(timeout);
+  }, [exchangeComplete, authLoading, currentRole, router]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#080B16] px-4">

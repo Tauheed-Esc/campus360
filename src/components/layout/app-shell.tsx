@@ -9,20 +9,22 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { currentRole } = useApp();
+  const { currentRole, authLoading } = useApp();
   const router = useRouter();
 
-  // Guard: if not logged in, redirect to login
+  // Guard: wait for the Supabase session/profile to load before redirecting.
   React.useEffect(() => {
-    if (!currentRole) {
+    if (!authLoading && !currentRole) {
       router.replace("/login");
     }
-  }, [currentRole, router]);
+  }, [authLoading, currentRole, router]);
 
-  if (!currentRole) {
+  if (authLoading || !currentRole) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-muted-foreground">Redirecting to login...</div>
+      <div className="flex min-h-screen items-center justify-center bg-[#080B16]">
+        <div className="text-sm text-muted-foreground">
+          {authLoading ? "Restoring your session…" : "Redirecting to login..."}
+        </div>
       </div>
     );
   }

@@ -41,6 +41,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [oauthLoading, setOauthLoading] = useState<"google" | "facebook" | null>(null);
 
   const handleLogin = (role: "student" | "staff" | "admin") => {
     setCurrentUserId(
@@ -49,6 +50,17 @@ export default function LoginPage() {
     setCurrentRole(role);
     router.push("/dashboard");
   };
+
+  React.useEffect(() => {
+    const queryError = new URLSearchParams(window.location.search).get("error");
+    if (queryError) {
+      const messages: Record<string, string> = {
+        oauth_callback: "OAuth sign-in was cancelled or rejected. Please try again.",
+        oauth_session: "We could not load your campus profile. Please try again.",
+      };
+      setError(messages[queryError] ?? "Sign-in failed. Please try again.");
+    }
+  }, []);
 
   React.useEffect(() => {
     if (currentUser) {
@@ -64,12 +76,16 @@ export default function LoginPage() {
 
   const handleOAuthSignIn = async (provider: "google" | "facebook") => {
     setError(null);
+    setOauthLoading(provider);
     const redirectTo = new URL("/auth/callback", window.location.origin).href;
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo },
     });
-    if (authError) setError(authError.message);
+    if (authError) {
+      setError(authError.message);
+      setOauthLoading(null);
+    }
   };
 
   return (
@@ -171,19 +187,21 @@ export default function LoginPage() {
                   type="button"
                   variant="outline"
                   className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
+                  disabled={oauthLoading !== null}
                   onClick={() => void handleOAuthSignIn("google")}
                 >
                   <Chrome className="h-4 w-4" />
-                  Continue with Google
+                  {oauthLoading === "google" ? "Redirecting to Google…" : "Continue with Google"}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
+                  disabled={oauthLoading !== null}
                   onClick={() => void handleOAuthSignIn("facebook")}
                 >
                   <Facebook className="h-4 w-4" />
-                  Continue with Facebook
+                  {oauthLoading === "facebook" ? "Redirecting to Facebook…" : "Continue with Facebook"}
                 </Button>
               </div>
 
