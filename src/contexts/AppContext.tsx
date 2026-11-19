@@ -6,7 +6,10 @@ import React, {
   useMemo,
   useState,
   useCallback,
+  useEffect,
 } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { profileFromAuthUser } from "@/lib/auth-profile";
 import type {
   AppState,
   Complaint,
@@ -74,6 +77,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => profiles.find((p) => p.id === currentUserId) ?? null,
     [profiles, currentUserId]
   );
+
+  useEffect(() => {
+    let active = true;
+
+    const loadSessionProfile = async (user: import("@supabase/supabase-js").User | null) => {
+      if (!user) {
+        if (active) {
+          setCurrentRole(null);
+          setCurrentUserId(null);
+        }
+        return;
+      }
+
+      const { data: storedProfile } = await supabase
+        .from("profiles")
+        .select("name, role, campus, phone, department")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      const profile = profileFromAuthUser(user, storedProfile);
+      if (!storedProfile) {
+        const { error } = await supabase.from("profiles").insert({
+          id: user.id,
+          name: profile.name,
+          role: "student",
+          campus: profile.campus,
+        });
+        if (error) console.error("Campus360 profile setup failed:", error.message);
+      }
+
+      if (active) {
+        setProfiles((prev) => [profile, ...prev.filter((item) => item.id !== profile.id)]);
+        setCurrentUserId(profile.id);
+        setCurrentRole(profile.role);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => {
+      void loadSessionProfile(data.session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      void loadSessionProfile(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const analytics = useMemo(() => {
     const totalComplaints = complaints.length;

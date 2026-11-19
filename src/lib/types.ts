@@ -128,7 +128,7 @@ export interface AnalyticsData {
   pendingComplaints: number;
   inProgressComplaints: number;
   resolvedComplaints: number;
-  avgResolutionTime: number;
+  avgResolutionTime: string;
   complaintsByCategory: { category: Category; count: number }[];
   complaintsByStatus: { status: ComplaintStatus; count: number }[];
   complaintsByPriority: { priority: Priority; count: number }[];

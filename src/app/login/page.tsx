@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Chrome, Facebook } from "lucide-react";
 
 const demoAccounts = [
   {
@@ -58,6 +60,16 @@ export default function LoginPage() {
     e.preventDefault();
     const role = email.includes("admin") ? "admin" : email.includes("staff") ? "staff" : "student";
     handleLogin(role);
+  };
+
+  const handleOAuthSignIn = async (provider: "google" | "facebook") => {
+    setError(null);
+    const redirectTo = new URL("/auth/callback", window.location.origin).href;
+    const { error: authError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo },
+    });
+    if (authError) setError(authError.message);
   };
 
   return (
@@ -154,9 +166,30 @@ export default function LoginPage() {
                 </Button>
               </form>
 
+              <div className="mt-5 space-y-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
+                  onClick={() => void handleOAuthSignIn("google")}
+                >
+                  <Chrome className="h-4 w-4" />
+                  Continue with Google
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
+                  onClick={() => void handleOAuthSignIn("facebook")}
+                >
+                  <Facebook className="h-4 w-4" />
+                  Continue with Facebook
+                </Button>
+              </div>
+
               <div className="mt-6 pt-6 border-t border-white/[0.06]">
                 <p className="text-xs text-muted-foreground/60 mb-3 text-center">
-                  OR CONTINUE WITH DEMO ACCOUNT
+                  OR TRY A DEMO ACCOUNT
                 </p>
                 <div className="grid grid-cols-3 gap-2">
                   {demoAccounts.map((acc) => (
