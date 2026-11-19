@@ -196,7 +196,7 @@ export default function ReportIssuePage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Issue Title */}
             <div>
-              <label htmlForm="issueTitle" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="issueTitle" className="block text-sm font-medium text-foreground/90 mb-2">
                 Issue Title <span className="text-red-500">*</span>
               </label>
               <Input
@@ -212,7 +212,7 @@ export default function ReportIssuePage() {
 
             {/* Description */}
             <div>
-              <label htmlForm="issueDescription" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="issueDescription" className="block text-sm font-medium text-foreground/90 mb-2">
                 Description <span className="text-red-500">*</span>
               </label>
               <Textarea
@@ -227,7 +227,7 @@ export default function ReportIssuePage() {
 
             {/* Category */}
             <div>
-              <label htmlForm="category" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="category" className="block text-sm font-medium text-foreground/90 mb-2">
                 Category <span className="text-red-500">*</span>
               </label>
               <Select
@@ -252,7 +252,7 @@ export default function ReportIssuePage() {
 
             {/* Building */}
             <div>
-              <label htmlForm="building" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="building" className="block text-sm font-medium text-foreground/90 mb-2">
                 Building
               </label>
               <Input
@@ -266,7 +266,7 @@ export default function ReportIssuePage() {
 
             {/* Floor */}
             <div>
-              <label htmlForm="floor" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="floor" className="block text-sm font-medium text-foreground/90 mb-2">
                 Floor
               </label>
               <Input
@@ -280,7 +280,7 @@ export default function ReportIssuePage() {
 
             {/* Room Number */}
             <div>
-              <label htmlForm="room" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="room" className="block text-sm font-medium text-foreground/90 mb-2">
                 Room Number
               </label>
               <Input
@@ -294,7 +294,7 @@ export default function ReportIssuePage() {
 
             {/* Priority */}
             <div>
-              <label htmlForm="priority" className="block text-sm font-medium text-foreground/90 mb-2">
+              <label htmlFor="priority" className="block text-sm font-medium text-foreground/90 mb-2">
                 Priority
               </label>
               <Select
