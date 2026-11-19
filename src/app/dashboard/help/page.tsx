@@ -62,7 +62,6 @@ export default function HelpPage() {
       title: "Support Request Submitted",
       message: `Your support request "${subject}" has been submitted`,
       userId: currentUser?.id || "",
-      read: false,
     });
     setSubmitted(true);
     setSubject("");

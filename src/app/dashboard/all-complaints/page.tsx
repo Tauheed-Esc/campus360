@@ -43,7 +43,7 @@ const STATUSES = [
 
 export default function AllComplaintsPage() {
   const router = useRouter();
-  const { complaints, departments, profiles, updateComplaintStatus, addNotification, assignComplaint, updateComplaintPriority } = useApp();
+  const { complaints, updateComplaintStatus, addNotification, assignComplaint, updateComplaintPriority } = useApp();
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("");
@@ -251,6 +251,7 @@ function ComplaintDetailModal({
   onAssign: (id: string, departmentId: string, staffId: string, staffName: string) => void;
   onPriorityChange: (id: string, priority: any) => void;
 }) {
+  const { departments, profiles } = useApp();
   const [status, setStatus] = useState<ComplaintStatus>(complaint.status);
   const [priority, setPriority] = useState(complaint.priority);
   const [departmentId, setDepartmentId] = useState(complaint.departmentId || "");

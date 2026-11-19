@@ -39,7 +39,10 @@ interface AppContextValue extends AppState {
     author?: string,
     authorRole?: Role
   ) => void;
-  addNotification: (notification: Omit<Notification, "id">) => void;
+  addNotification: (
+    notification: Omit<Notification, "id" | "read" | "createdAt"> &
+      Partial<Pick<Notification, "read" | "createdAt">>
+  ) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   addTask: (task: MaintenanceTask) => void;
@@ -240,9 +243,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addNotification = useCallback(
-    (notification: Omit<Notification, "id">) => {
+    (
+      notification: Omit<Notification, "id" | "read" | "createdAt"> &
+        Partial<Pick<Notification, "read" | "createdAt">>
+    ) => {
       setNotifications((prev) => [
-        { ...notification, id: `notif-${Date.now()}` },
+        {
+          ...notification,
+          id: `notif-${Date.now()}`,
+          read: notification.read ?? false,
+          createdAt: notification.createdAt ?? new Date().toISOString(),
+        },
         ...prev,
       ]);
     },

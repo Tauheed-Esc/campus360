@@ -47,15 +47,9 @@ export default function ReportIssuePage() {
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-      const { name, value, type, options } = e.target;
-      setForm((prev) => ({
-        ...prev,
-        [name]:
-          type === "select-one"
-            ? (options?.find((o) => o.value === value)?.label || value) as any
-            : value,
-      }));
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const { name, value } = e.target;
+      setForm((prev) => ({ ...prev, [name]: value }));
     },
     []
   );
@@ -78,9 +72,9 @@ export default function ReportIssuePage() {
       setError(null);
 
       try {
-        const complaintId = `COMP-${new Date().getFullYear()}-${
-          Math.floor(Math.random() * 900) + 100
-        }.padStart(3, "0")}`;
+        const complaintId = `COMP-${new Date().getFullYear()}-${String(
+            Math.floor(Math.random() * 900) + 100
+          ).padStart(3, "0")}`;
         const newComplaint: any = {
           id: complaintId,
           title: form.title,

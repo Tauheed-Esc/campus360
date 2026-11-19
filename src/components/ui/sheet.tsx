@@ -30,14 +30,20 @@ SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content> & {
+    side?: "top" | "right" | "bottom" | "left";
+  }
+>(({ className, children, side = "right", ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed right-0 top-0 z-50 h-full w-full max-w-[450px] border-l border-white/10 bg-[#11182B] p-6 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right rounded-none",
+        "fixed z-50 h-full w-full max-w-[450px] border-white/10 bg-[#11182B] p-6 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right rounded-none",
+        side === "right" && "right-0 top-0 border-l",
+        side === "left" && "left-0 top-0 border-r",
+        side === "top" && "left-0 top-0 h-auto max-h-[80vh] border-b",
+        side === "bottom" && "bottom-0 left-0 h-auto max-h-[80vh] border-t",
         className
       )}
       {...props}

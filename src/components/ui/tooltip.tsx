@@ -27,12 +27,9 @@ TooltipContent.displayName = TooltipPrimitive.Content.displayName;
 
 const TooltipProvider = TooltipPrimitive.Provider;
 
-const TooltipViewport = TooltipPrimitive.Viewport;
-
 export {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
   TooltipProvider,
-  TooltipViewport,
 };

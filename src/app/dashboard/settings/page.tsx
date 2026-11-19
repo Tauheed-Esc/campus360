@@ -34,7 +34,6 @@ export default function SettingsPage() {
       title: "Profile Updated",
       message: "Your profile has been updated successfully",
       userId: currentUser?.id || "",
-      read: false,
     });
     router.push("/dashboard");
   };

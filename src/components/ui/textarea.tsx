@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const Textarea = React.forwardRef<
   HTMLTextAreaElement,
   React.ComponentProps<"textarea">
->(({ className, htmlForm, ...props }, ref) => {
+>(({ className, ...props }, ref) => {
   return (
     <textarea
       className={cn(

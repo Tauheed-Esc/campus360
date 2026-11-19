@@ -7,7 +7,9 @@ export type ComplaintStatus =
   | "In Progress"
   | "Resolved"
   | "Closed"
-  | "Reopened";
+  | "Reopened"
+  | "Pending"
+  | "Completed";
 
 export type Priority = "Low" | "Medium" | "High" | "Critical";
 
@@ -51,7 +53,7 @@ export interface Department {
   staffCount: number;
   taskLoad: number;
   completedTasks: number;
-  avgResolutionTime: number;
+  avgResolutionTime: string;
   color: string;
 }
 
@@ -134,7 +136,7 @@ export interface AnalyticsData {
   complaintsByPriority: { priority: Priority; count: number }[];
   complaintsByBuilding: { building: string; count: number }[];
   monthlyTrend: { month: string; complaints: number; resolved: number }[];
-  departmentPerformance: { department: string; completed: number; pending: number; avgTime: number }[];
+  departmentPerformance: { department: string; completed: number; pending: number; avgTime: string }[];
 }
 
 export interface AppState {
