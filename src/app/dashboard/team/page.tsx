@@ -16,6 +16,7 @@ import {
   AlertCircle,
   Search,
   Filter,
+  Plus,
 } from "lucide-react";
 import type { Profile, Department } from "@/lib/types";
 
