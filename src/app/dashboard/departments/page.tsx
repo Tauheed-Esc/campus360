@@ -118,13 +118,13 @@ export default function DepartmentsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-20">Department</th>
-                  <TableHead className="w-20">Head</th>
-                  <TableHead className="w-16">Staff</th>
-                  <TableHead className="w-16">Task Load</th>
-                  <TableHead className="w-20">Completed</th>
-                  <TableHead className="w-20">Avg Resolution</th>
-                  <TableHead className="w-20">Actions</th>
+                  <TableHead className="w-20">Department</TableHead>
+                  <TableHead className="w-20">Head</TableHead>
+                  <TableHead className="w-16">Staff</TableHead>
+                  <TableHead className="w-16">Task Load</TableHead>
+                  <TableHead className="w-20">Completed</TableHead>
+                  <TableHead className="w-20">Avg Resolution</TableHead>
+                  <TableHead className="w-20">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

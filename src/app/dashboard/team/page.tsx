@@ -148,12 +148,12 @@ export default function TeamManagementPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-24">Name</th>
-                  <TableHead className="w-24">Email</th>
-                  <TableHead className="w-16">Role</th>
-                  <TableHead className="w-16">Department</th>
-                  <TableHead className="w-16">Phone</th>
-                  <TableHead className="w-20">Actions</th>
+                  <TableHead className="w-24">Name</TableHead>
+                  <TableHead className="w-24">Email</TableHead>
+                  <TableHead className="w-16">Role</TableHead>
+                  <TableHead className="w-16">Department</TableHead>
+                  <TableHead className="w-16">Phone</TableHead>
+                  <TableHead className="w-20">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
