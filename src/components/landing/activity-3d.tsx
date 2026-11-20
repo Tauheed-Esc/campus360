@@ -11,7 +11,9 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { onFrame } from "@/lib/landing-scroll";
 import { clamp, lerp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
-const SECTION_VH = 260;
+const SECTION_VH = 300;
+const TRACK_START = 0.06;
+const TRACK_END = 0.86;
 
 type ActivityEntry = {
   status: string;
@@ -55,6 +57,8 @@ const activity: ActivityEntry[] = [
 export function Activity3D() {
   const rootRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLSpanElement>(null);
   const cardRefs = useRef<HTMLDivElement[]>([]);
   const dotRefs = useRef<HTMLSpanElement[]>([]);
   const packetRef = useRef<HTMLSpanElement>(null);
@@ -70,46 +74,52 @@ export function Activity3D() {
     const root = rootRef.current;
     if (!root) return;
 
-    const apply = (progress: number) => {
-      const intro = smoothstep(range(progress, 0.02, 0.16));
-      const exit = smoothstep(range(progress, 0.9, 1));
-      const turn = progress * (activity.length - 1);
+    const apply = (progress: number, isReduced = false) => {
+      const intro = smoothstep(range(progress, 0, 0.08));
+      const exit = isReduced ? 0 : smoothstep(range(progress, 0.94, 1));
+      const step = progress * (activity.length - 1);
+      const railHeight = railRef.current?.clientHeight ?? 0;
 
       root.style.backgroundColor = "#000000";
 
       if (stageRef.current) {
         stageRef.current.style.opacity = String(intro * (1 - exit));
-        stageRef.current.style.transform = `perspective(1200px) rotateX(${lerp(12, 0, intro)}deg) rotateY(${-turn * 90}deg) translate3d(0, ${-exit * 5}vh, 0)`;
+        stageRef.current.style.transform = `perspective(1200px) rotateX(${lerp(10, 0, intro)}deg) translate3d(0, ${-exit * 4}vh, 0)`;
+      }
+
+      if (fillRef.current) {
+        fillRef.current.style.transform = `scaleY(${progress})`;
+      }
+      if (packetRef.current) {
+        packetRef.current.style.transform = `translate3d(-50%, ${progress * railHeight}px, 0)`;
       }
 
       cardRefs.current.forEach((card, i) => {
         if (!card) return;
-        let offset = i - turn;
-        while (offset > 2) offset -= 4;
-        while (offset < -2) offset += 4;
+        const offset = i - step;
         const focus = 1 - Math.min(1, Math.abs(offset));
+        const direction = Math.sign(offset);
 
-        card.style.transform = `translate3d(-50%, -50%, ${lerp(-80, 120, focus)}px) rotateY(${i * 90}deg) translateZ(220px) translateY(${offset * 12}px) scale(${lerp(0.88, 1, focus)})`;
-        card.style.opacity = String(lerp(0.16, 1, focus));
+        card.style.transform = `translate3d(-50%, calc(-50% + ${offset * 132}px), ${lerp(-120, 90, focus)}px) rotateX(${offset * -7}deg) rotateY(${direction * 6}deg) scale(${lerp(0.86, 1, focus)})`;
+        card.style.opacity = String(lerp(0.14, 1, focus));
         card.style.zIndex = String(Math.round(focus * 10));
       });
 
       if (ringARef.current) {
-        ringARef.current.style.transform = `translate3d(-50%, -50%, -60px) rotateX(70deg) rotateZ(${progress * 210}deg)`;
+        ringARef.current.style.transform = `translate3d(-50%, -50%, -80px) rotateX(72deg) rotateZ(${progress * 190}deg)`;
       }
       if (ringBRef.current) {
-        ringBRef.current.style.transform = `translate3d(-50%, -50%, -90px) rotateY(68deg) rotateZ(${-progress * 170}deg)`;
-      }
-      if (packetRef.current) {
-        packetRef.current.style.transform = `translate3d(${lerp(-7.5, 7.5, progress)}rem, 0, 0)`;
+        ringBRef.current.style.transform = `translate3d(-50%, -50%, -110px) rotateY(68deg) rotateZ(${-progress * 150}deg)`;
       }
 
-      const activeIndex = Math.round(turn);
+      const activeIndex = clamp(Math.round(step), 0, activity.length - 1);
       const entry = activity[activeIndex];
       if (statusRef.current) statusRef.current.textContent = entry.status;
       if (titleRef.current) titleRef.current.textContent = entry.title;
       if (bodyRef.current) bodyRef.current.textContent = entry.body;
-      if (percentRef.current) percentRef.current.textContent = `${Math.round(progress * 100)}%`;
+      if (percentRef.current) {
+        percentRef.current.textContent = `${Math.round(progress * 100)}%`;
+      }
 
       dotRefs.current.forEach((dot, i) => {
         dot.style.background = i <= activeIndex ? "#7865FF" : "rgba(255,255,255,0.15)";
@@ -117,7 +127,7 @@ export function Activity3D() {
     };
 
     if (reduced) {
-      apply(0);
+      apply(1, true);
       return;
     }
 
@@ -127,7 +137,8 @@ export function Activity3D() {
       if (rect.bottom < 0 || rect.top > vh) return;
       if (Math.abs(p - lastP) < 0.00005) return;
       lastP = p;
-      apply(clamp(p));
+      const progress = smoothstep(range(p, TRACK_START, TRACK_END));
+      apply(progress);
     });
   }, [reduced]);
 
@@ -139,7 +150,7 @@ export function Activity3D() {
       className="relative overflow-hidden bg-black"
       style={{ height: `${SECTION_VH}svh` }}
     >
-      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-6">
+      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-14 text-center sm:px-6">
         <div className="relative z-10 max-w-2xl">
           <p className="caption-3 uppercase tracking-widest text-primary">Activity log</p>
           <h2 id="activity-title" className="heading-5 mt-4 text-white">
@@ -153,23 +164,35 @@ export function Activity3D() {
         <div
           ref={stageRef}
           aria-hidden="true"
-          className="relative mt-6 h-[22rem] w-full max-w-5xl opacity-0 will-change-transform sm:mt-10 sm:h-[30rem]"
+          className="relative mt-5 h-[22rem] w-full max-w-5xl opacity-0 will-change-transform sm:mt-8 sm:h-[30rem]"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div
             ref={ringARef}
-            className="absolute left-1/2 top-1/2 size-[24rem] rounded-full border border-white/10 sm:size-[32rem]"
+            className="absolute left-1/2 top-1/2 size-[20rem] rounded-full border border-white/10 sm:size-[30rem]"
             style={{ transformStyle: "preserve-3d" }}
           />
           <div
             ref={ringBRef}
-            className="absolute left-1/2 top-1/2 size-[18rem] rounded-full border border-white/10 sm:size-[26rem]"
+            className="absolute left-1/2 top-1/2 size-[15rem] rounded-full border border-white/10 sm:size-[23rem]"
             style={{ transformStyle: "preserve-3d" }}
           />
 
-          <div className="absolute bottom-4 left-1/2 h-px w-[16rem] -translate-x-1/2 bg-white/10 sm:w-[22rem]">
-            <span className="absolute left-1/2 top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/20" />
-            <span className="absolute right-0 top-1/2 size-1 -translate-y-1/2 rounded-full bg-white/20" />
+          <div
+            ref={railRef}
+            className="absolute left-1/2 top-[12%] h-[76%] w-px -translate-x-1/2 bg-white/10"
+          >
+            <span
+              ref={fillRef}
+              className="absolute inset-x-0 top-0 h-full origin-top bg-primary"
+              style={{ transform: "scaleY(0)" }}
+            />
+            <span
+              ref={packetRef}
+              className="absolute left-1/2 top-0 z-20 flex size-4 -translate-x-1/2 items-center justify-center rounded-full border border-primary/50 bg-[#181818] shadow-[0_0_0_6px_rgba(120,101,255,0.08)] will-change-transform"
+            >
+              <span className="size-1.5 rounded-full bg-primary" />
+            </span>
           </div>
 
           {activity.map((entry, i) => (
@@ -178,28 +201,23 @@ export function Activity3D() {
               ref={(el) => {
                 if (el) cardRefs.current[i] = el;
               }}
-              className="surface absolute left-1/2 top-1/2 w-[14rem] rounded-2xl p-4 text-left will-change-transform sm:w-[18rem]"
+              className="surface absolute left-1/2 top-1/2 w-[13rem] rounded-2xl p-3 text-left will-change-transform sm:w-[17rem] sm:p-4"
               style={{ transformStyle: "preserve-3d" }}
             >
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-[#313131] text-primary">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#313131] text-primary">
                   {entry.icon}
                 </span>
                 <span className="caption-4 text-white">{entry.status}</span>
               </div>
-              <p className="title-5 mt-4 text-white">{entry.title}</p>
-              <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">{entry.body}</p>
-              <div className="mt-4 h-px bg-white/10" />
-              <p className="caption-5 mt-4 text-[#9B9B9B]">{entry.meta}</p>
+              <p className="title-5 mt-3 text-white sm:mt-4">{entry.title}</p>
+              <p className="caption-5 mt-2 line-clamp-2 leading-relaxed text-[#9B9B9B]">
+                {entry.body}
+              </p>
+              <div className="mt-3 h-px bg-white/10 sm:mt-4" />
+              <p className="caption-5 mt-3 text-[#9B9B9B] sm:mt-4">{entry.meta}</p>
             </div>
           ))}
-
-          <span
-            ref={packetRef}
-            className="absolute bottom-0 left-1/2 z-20 flex size-4 -translate-x-1/2 items-center justify-center rounded-full border border-primary/40 bg-[#181818] shadow-[0_0_0_6px_rgba(120,101,255,0.08)] will-change-transform"
-          >
-            <span className="size-1.5 rounded-full bg-primary" />
-          </span>
         </div>
 
         <div className="relative z-10 mt-2 max-w-2xl">
@@ -214,7 +232,7 @@ export function Activity3D() {
           </p>
         </div>
 
-        <div className="relative z-10 mt-6 flex items-center gap-3 font-mono caption-5 uppercase text-[#9B9B9B]">
+        <div className="relative z-10 mt-5 flex items-center gap-3 font-mono caption-5 uppercase text-[#9B9B9B]">
           <span className="flex gap-1.5" aria-hidden="true">
             {activity.map((entry, i) => (
               <span
