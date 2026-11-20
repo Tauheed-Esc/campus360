@@ -101,9 +101,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      const { error: ruleError } = await supabase.rpc("apply_email_role_rules");
+      if (ruleError) console.error("Campus360 role rule sync failed:", ruleError.message);
+
       const { data: storedProfile } = await supabase
         .from("profiles")
-        .select("name, role, campus, phone, department")
+        .select("name, role, campus, phone, department, department_code, onboarded")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -112,7 +115,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const { error } = await supabase.from("profiles").insert({
           id: user.id,
           name: profile.name,
-          role: "student",
           campus: profile.campus,
         });
         if (error) console.error("Campus360 profile setup failed:", error.message);

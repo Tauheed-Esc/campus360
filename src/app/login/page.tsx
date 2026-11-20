@@ -151,7 +151,7 @@ export default function LoginPage() {
             <CardHeader>
               <CardTitle className="text-2xl">Welcome back</CardTitle>
               <CardDescription>
-                Sign in to your Campus360 account
+                Sign in with your KITSW Google account. Your role is assigned automatically.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -203,6 +203,9 @@ export default function LoginPage() {
                   <GoogleLogo className="h-4 w-4" />
                   {oauthLoading === "google" ? "Redirecting to Google…" : "Continue with Google"}
                 </Button>
+                <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground/50">
+                  Use your official KITSW email. Admin and staff access are detected from your email address.
+                </p>
               </div>
 
               <div className="mt-6 pt-6 border-t border-white/[0.06]">

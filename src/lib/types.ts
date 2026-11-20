@@ -29,8 +29,10 @@ export interface Profile {
   role: Role;
   avatar?: string;
   department?: string;
+  departmentCode?: string;
   campus: string;
   phone?: string;
+  onboarded?: boolean;
   createdAt: string;
 }
 

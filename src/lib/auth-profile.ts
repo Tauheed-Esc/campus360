@@ -9,6 +9,8 @@ export function profileFromAuthUser(
     campus?: string | null;
     phone?: string | null;
     department?: string | null;
+    department_code?: string | null;
+    onboarded?: boolean | null;
   } | null
 ): Profile {
   const metadataName =
@@ -25,6 +27,8 @@ export function profileFromAuthUser(
     campus: storedProfile?.campus || "KITSW Main Campus",
     phone: storedProfile?.phone || user.phone || undefined,
     department: storedProfile?.department || undefined,
+    departmentCode: storedProfile?.department_code || undefined,
+    onboarded: storedProfile?.onboarded ?? false,
     avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || undefined,
     createdAt: user.created_at,
   };
