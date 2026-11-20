@@ -7,6 +7,8 @@ type AutoScroll = {
   reachedEnd: boolean;
 };
 
+const AUTO_SCROLL_SPEED = 0.78;
+
 const subscribers = new Set<Tick>();
 let raf = 0;
 let target = 0;
@@ -88,7 +90,7 @@ export function startLandingScroll(reduced = false): () => void {
     const max = maxScroll();
 
     if (auto) {
-      const step = reducedMotion ? 90 : 16;
+      const step = (reducedMotion ? 90 : 16) * AUTO_SCROLL_SPEED;
       target = clamp(
         target + (auto.direction === "down" ? step : -step),
         0,
