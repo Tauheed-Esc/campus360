@@ -62,7 +62,7 @@ export function Activity3D() {
   const packetRef = useRef<HTMLSpanElement>(null);
   const ringARef = useRef<HTMLDivElement>(null);
   const ringBRef = useRef<HTMLDivElement>(null);
-  const statusRef = useRef<HTMLSpanElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
