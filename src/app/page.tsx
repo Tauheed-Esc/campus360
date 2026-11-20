@@ -19,7 +19,7 @@ import {
   Sparkle,
   Wrench,
   X,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 import { Logo } from "@/components/layout/logo";
 import { Reveal } from "@/components/marketing/reveal";
 import { TaglineReveal } from "@/components/marketing/tagline-reveal";

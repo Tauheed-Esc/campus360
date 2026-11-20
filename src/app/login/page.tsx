@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle, ShieldCheck, SignIn } from "@phosphor-icons/react";
+import { ArrowLeft, CheckCircle, ShieldCheck, SignIn } from "@phosphor-icons/react/ssr";
 import { useApp } from "@/contexts/AppContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

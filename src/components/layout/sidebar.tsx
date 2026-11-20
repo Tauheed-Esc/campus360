@@ -17,7 +17,7 @@ import {
   Wrench,
   Buildings,
   FolderOpen,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { useApp } from "@/contexts/AppContext";
