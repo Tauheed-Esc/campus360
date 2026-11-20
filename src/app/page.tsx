@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { ActivityReel } from "@/components/landing/activity-reel";
+import { Activity3D } from "@/components/landing/activity-3d";
 import { AutoScrollButton } from "@/components/landing/auto-scroll-button";
 import { CampusHero } from "@/components/landing/campus-hero";
 import { FinalCta } from "@/components/landing/final-cta";
-import { HandoffBridge } from "@/components/landing/handoff-bridge";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { Lifecycle } from "@/components/landing/lifecycle";
@@ -29,8 +28,7 @@ export default function Home() {
       <LandingHeader />
       <main>
         <CampusHero />
-        <ActivityReel />
-        <HandoffBridge />
+        <Activity3D />
         <Lifecycle />
         <RolePortals />
         <FinalCta />
