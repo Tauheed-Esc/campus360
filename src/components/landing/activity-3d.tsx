@@ -11,9 +11,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { onFrame } from "@/lib/landing-scroll";
 import { clamp, lerp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
-const SECTION_VH = 300;
-const TRACK_START = 0.06;
-const TRACK_END = 0.86;
+const SECTION_VH = 220;
 
 type ActivityEntry = {
   status: string;
@@ -74,17 +72,16 @@ export function Activity3D() {
     const root = rootRef.current;
     if (!root) return;
 
-    const apply = (progress: number, isReduced = false) => {
-      const intro = smoothstep(range(progress, 0, 0.08));
-      const exit = isReduced ? 0 : smoothstep(range(progress, 0.94, 1));
+    const apply = (progress: number) => {
+      const intro = smoothstep(range(progress, 0, 0.06));
       const step = progress * (activity.length - 1);
       const railHeight = railRef.current?.clientHeight ?? 0;
 
       root.style.backgroundColor = "#000000";
 
       if (stageRef.current) {
-        stageRef.current.style.opacity = String(intro * (1 - exit));
-        stageRef.current.style.transform = `perspective(1200px) rotateX(${lerp(10, 0, intro)}deg) translate3d(0, ${-exit * 4}vh, 0)`;
+        stageRef.current.style.opacity = String(intro);
+        stageRef.current.style.transform = `perspective(1200px) rotateX(${lerp(10, 0, intro)}deg)`;
       }
 
       if (fillRef.current) {
@@ -112,7 +109,7 @@ export function Activity3D() {
         ringBRef.current.style.transform = `translate3d(-50%, -50%, -110px) rotateY(68deg) rotateZ(${-progress * 150}deg)`;
       }
 
-      const activeIndex = clamp(Math.round(step), 0, activity.length - 1);
+      const activeIndex = clamp(Math.floor(step + 0.001), 0, activity.length - 1);
       const entry = activity[activeIndex];
       if (statusRef.current) statusRef.current.textContent = entry.status;
       if (titleRef.current) titleRef.current.textContent = entry.title;
@@ -127,7 +124,7 @@ export function Activity3D() {
     };
 
     if (reduced) {
-      apply(1, true);
+      apply(1);
       return;
     }
 
@@ -137,8 +134,7 @@ export function Activity3D() {
       if (rect.bottom < 0 || rect.top > vh) return;
       if (Math.abs(p - lastP) < 0.00005) return;
       lastP = p;
-      const progress = smoothstep(range(p, TRACK_START, TRACK_END));
-      apply(progress);
+      apply(clamp(p));
     });
   }, [reduced]);
 
