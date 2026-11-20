@@ -62,7 +62,7 @@ export function Activity3D() {
   const packetRef = useRef<HTMLSpanElement>(null);
   const ringARef = useRef<HTMLDivElement>(null);
   const ringBRef = useRef<HTMLDivElement>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
+  const statusRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
@@ -221,9 +221,9 @@ export function Activity3D() {
         </div>
 
         <div className="relative z-10 mt-2 max-w-2xl shrink-0">
-          <p className="caption-4 uppercase tracking-widest text-primary" ref={statusRef}>
+          <span className="caption-4 block uppercase tracking-widest text-primary" ref={statusRef}>
             Reported
-          </p>
+          </span>
           <h3 ref={titleRef} className="title-2 mt-2 text-white">
             Flickering lights in Lecture Hall A302
           </h3>
