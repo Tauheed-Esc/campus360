@@ -5,7 +5,7 @@ import { ArrowUpRight, CheckCircle, ClockCounterClockwise, Wrench } from "@phosp
 import { onFrame } from "@/lib/landing-scroll";
 import { clamp, pinProgress, range } from "@/lib/landing-math";
 
-const SECTION_VH = 320;
+const SECTION_VH = 220;
 
 const activity = [
   {

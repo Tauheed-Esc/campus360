@@ -20,6 +20,8 @@ export function CampusHero() {
   const hudRef = useRef<HTMLDivElement>(null);
   const clockRef = useRef<HTMLParagraphElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const scanRef = useRef<HTMLSpanElement>(null);
+  const lensRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -88,6 +90,8 @@ export function CampusHero() {
 
       veilRef.current!.style.opacity = String(veil);
       canvas.style.opacity = String(veil);
+      scanRef.current!.style.transform = `scaleX(${1 - veil})`;
+      lensRef.current!.textContent = veil > 0.02 ? `DUST ${Math.round(veil * 100)}%` : "VIEW CLEAR";
 
       const settle = easeOutCubic(range(p, 0.04, 0.5));
       const exit = range(p, 0.7, 1);
@@ -104,7 +108,7 @@ export function CampusHero() {
       const titleOut = range(p, 0.42, 0.55);
       const title = titleRef.current!;
       title.style.opacity = String(titleIn * (1 - titleOut));
-      title.style.letterSpacing = `${lerp(0.42, 0.16, titleIn)}em`;
+      title.style.letterSpacing = `${lerp(0.12, 0.04, titleIn)}em`;
       title.style.transform = `translate3d(0, ${-p * 5}vh, 0)`;
 
       hudRef.current!.style.opacity = String(range(p, 0.02, 0.1) * (1 - range(p, 0.62, 0.74)));
@@ -175,8 +179,8 @@ export function CampusHero() {
           "pins",
           <div className="absolute inset-0">
             <Pin top="38%" left="18%" label="Electrical" tone="violet" />
-            <Pin top="52%" left="62%" label="Plumbing" tone="cyan" />
-            <Pin top="30%" left="78%" label="IT Support" tone="green" />
+            <Pin top="52%" left="56%" label="Plumbing" tone="cyan" />
+            <Pin top="30%" left="70%" label="IT Support" tone="green" />
           </div>
         )}
 
@@ -214,10 +218,10 @@ export function CampusHero() {
 
         <div
           ref={titleRef}
-          className="pointer-events-none absolute inset-x-0 top-[54%] text-center"
+          className="pointer-events-none absolute inset-x-0 top-[54%] px-4 text-center sm:px-6"
           style={{ opacity: 0 }}
         >
-          <h1 className="heading-2 text-white" style={{ marginRight: "-0.16em" }}>
+          <h1 className="heading-5 text-white text-balance md:heading-4 lg:heading-3">
             EVERY ISSUE.
             <br />
             ONE CLEAR PATH.
@@ -251,10 +255,39 @@ export function CampusHero() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[#131209]"
         >
-          <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
-            <p className="caption-4 text-[#9B9B9B]">Campus maintenance, connected</p>
-            <p className="heading-6 mt-4 text-white">Scroll to clear the dust</p>
-            <ArrowDown size={22} className="mt-6 animate-bounce text-primary motion-reduce:animate-none" aria-hidden="true" />
+          <div className="absolute inset-0 flex items-center justify-center px-5">
+            <div className="w-full max-w-sm text-center">
+              <div className="surface mx-auto flex size-14 items-center justify-center rounded-full">
+                <svg viewBox="0 0 48 48" className="size-8 text-primary" fill="none" aria-hidden="true">
+                  <circle cx="24" cy="24" r="18" stroke="currentColor" strokeOpacity="0.35" />
+                  <circle cx="24" cy="24" r="11" stroke="currentColor" strokeOpacity="0.7" />
+                  <circle cx="24" cy="24" r="3" fill="currentColor" />
+                  <path d="M24 2v6M24 40v6M2 24h6M40 24h6" stroke="currentColor" strokeLinecap="round" />
+                </svg>
+              </div>
+              <p className="caption-4 mt-6 uppercase tracking-[0.22em] text-[#9B9B9B]">
+                Lens calibration · KITSW 01
+              </p>
+              <p className="heading-6 mt-3 text-white">Clear the view to begin</p>
+              <p className="caption-5 mt-3 leading-relaxed text-[#9B9B9B]">
+                Scroll slowly. The campus feed resolves as the dust leaves the lens.
+              </p>
+              <div className="mx-auto mt-7 h-px w-full max-w-xs bg-white/10">
+                <span
+                  ref={scanRef}
+                  className="block h-px origin-left bg-primary"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </div>
+              <div className="mx-auto mt-3 flex max-w-xs justify-between font-mono caption-5 uppercase text-[#9B9B9B]">
+                <span ref={lensRef}>DUST 100%</span>
+                <span>Campus feed</span>
+              </div>
+            </div>
+          </div>
+          <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 caption-5 uppercase tracking-[0.2em] text-[#9B9B9B]">
+            <span>Scroll</span>
+            <ArrowDown size={16} className="animate-bounce text-primary motion-reduce:animate-none" aria-hidden="true" />
           </div>
         </div>
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
