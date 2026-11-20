@@ -34,8 +34,10 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
+# vercel / cloudflare build output
 .vercel
+.wrangler
+.dev.vars
 
 # typescript
 *.tsbuildinfo
