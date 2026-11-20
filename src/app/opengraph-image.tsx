@@ -43,10 +43,18 @@ export default function OpengraphImage() {
           </div>
           <div style={{ fontSize: 34, fontWeight: 600 }}>Campus360</div>
         </div>
-        <div style={{ marginTop: 48, fontSize: 72, fontWeight: 600, lineHeight: 1.1 }}>
-          Smarter Campuses.
-          <br />
-          Happier Communities.
+        <div
+          style={{
+            marginTop: 48,
+            display: "flex",
+            flexDirection: "column",
+            fontSize: 72,
+            fontWeight: 600,
+            lineHeight: 1.1,
+          }}
+        >
+          <span>Smarter Campuses.</span>
+          <span>Happier Communities.</span>
         </div>
         <div style={{ marginTop: 32, fontSize: 28, color: "#9B9B9B" }}>
           One workspace for campus maintenance.
