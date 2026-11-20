@@ -6,6 +6,7 @@ export function Sonner() {
   return (
     <Toaster
       position="top-right"
+      hotkey={["metaKey", "shiftKey", "KeyT"]}
       richColors
       className="pointer-events-auto"
       toastOptions={{
