@@ -8,7 +8,6 @@ import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { Lifecycle } from "@/components/landing/lifecycle";
 import { RolePortals } from "@/components/landing/role-portals";
-import { WorkflowHandoff } from "@/components/landing/workflow-handoff";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { startLandingScroll } from "@/lib/landing-scroll";
 
@@ -29,7 +28,6 @@ export default function Home() {
       <main>
         <CampusHero />
         <ActivityReel />
-        <WorkflowHandoff />
         <Lifecycle />
         <RolePortals />
         <FinalCta />
