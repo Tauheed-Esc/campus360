@@ -2,36 +2,32 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, CheckCircle, ShieldCheck, SignIn } from "@phosphor-icons/react";
 import { useApp } from "@/contexts/AppContext";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GoogleLogo } from "@/components/google-logo";
+import { Logo } from "@/components/layout/logo";
+import Link from "next/link";
 
 const demoAccounts = [
   {
     role: "student" as const,
-    name: "Aarav Reddy",
+    description: "Student portal",
     email: "aarav.reddy@kitw.ac.in",
-    password: "demo123",
-    description: "Student Portal",
   },
   {
     role: "staff" as const,
-    name: "Suresh Babu",
+    description: "Staff portal",
     email: "suresh.babu@kitw.ac.in",
-    password: "demo123",
-    description: "Maintenance Staff",
   },
   {
     role: "admin" as const,
-    name: "Admin User",
+    description: "Admin portal",
     email: "admin@kitw.ac.in",
-    password: "demo123",
-    description: "Administrator",
   },
 ];
 
@@ -65,10 +61,10 @@ export default function LoginPage() {
     }
 
     const messages: Record<string, string> = {
-      oauth_callback: "OAuth sign-in was cancelled or rejected. Please try again.",
-      oauth_session: "We could not load your campus profile. Please try again.",
+      oauth_callback: "Sign in was cancelled or rejected. Try again.",
+      oauth_session: "We could not load your campus profile. Try again.",
     };
-    setError(messages[queryError] ?? "Sign-in failed. Please try again.");
+    setError(messages[queryError] ?? "Sign in failed. Try again.");
     window.history.replaceState({}, document.title, window.location.pathname);
   }, [authLoading, currentUser, router]);
 
@@ -99,139 +95,138 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#080B16] via-[#0D1222] to-[#11182B]">
-      <div className="flex min-h-screen">
-        {/* Left panel - branding */}
-        <div className="hidden lg:flex flex-1 flex-col justify-center px-16 relative overflow-hidden">
-          <div className="absolute inset-0">
-            <svg className="absolute -inset-0 overflow-hidden">
-              <defs>
-                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1a2332" />
-                  <stop offset="50%" stopColor="#0d1222" />
-                  <stop offset="100%" stopColor="#080b16" />
-                </linearGradient>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#bgGrad)" />
-              <g className="nebula">
-                <circle cx="20%" cy="30%" r="12%" fill="rgba(120, 101, 255, 0.08)" />
-                <circle cx="60%" cy="50%" r="8%" fill="rgba(0, 212, 255, 0.05)" />
-                <circle cx="80%" cy="20%" r="6%" fill="rgba(120, 101, 255, 0.04)" />
-              </g>
-            </svg>
+    <div className="min-h-screen bg-black text-white">
+      <a
+        href="#login-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#313131] focus:px-3 focus:py-2 focus:text-white"
+      >
+        Skip to sign in
+      </a>
+
+      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="focus-ring rounded-lg" aria-label="Campus360 home">
+          <Logo size={32} />
+        </Link>
+        <Link
+          href="/"
+          className="caption-4 inline-flex items-center gap-2 text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base focus-ring rounded"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to home
+        </Link>
+      </header>
+
+      <main id="login-main" className="mx-auto grid max-w-6xl gap-8 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+        <section className="max-w-xl">
+          <p className="caption-3 uppercase tracking-widest text-primary">KITSW campus workspace</p>
+          <h1 className="heading-2 mt-4">
+            Sign in to keep campus work moving.
+          </h1>
+          <p className="body-3 mt-6 max-w-xl text-[#9B9B9B]">
+            Report an issue, follow a repair, or manage campus maintenance from one shared workspace. Your role is detected from your verified KITSW email.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <span className="inline-flex items-center gap-2">
+              <CheckCircle size={16} className="text-primary" aria-hidden="true" />
+              <span className="caption-5 text-[#9B9B9B]">Track every update</span>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
+              <span className="caption-5 text-[#9B9B9B]">Role based access</span>
+            </span>
           </div>
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7865FF] to-[#00D4FF] px-4 py-2 mb-8">
-              <svg width="24" height="24" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="20" cy="20" r="18" stroke="url(#logoGrad)" strokeWidth="1.5" fill="none" />
-                <circle cx="20" cy="20" r="7.5" fill="url(#logoGrad)" />
-                <circle cx="29" cy="20" r="2.5" fill="#00D4FF" />
-              </svg>
-              <span className="text-sm font-semibold text-foreground">Campus360</span>
+        </section>
+
+        <Card className="surface w-full rounded-2xl">
+          <CardHeader>
+            <CardTitle className="heading-6">Welcome back</CardTitle>
+            <CardDescription className="body-6 mt-2 text-[#9B9B9B]">
+              Sign in with your KITSW Google account. Your role is assigned automatically.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <div className="space-y-2">
+                <label htmlFor="email" className="title-5 text-white">
+                  Email address
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@kitw.ac.in"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="password" className="title-5 text-white">
+                  Password
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              {error && (
+                <div role="alert" className="surface rounded-xl px-3 py-2">
+                  <p className="caption-4 text-[#FF647C]">{error}</p>
+                </div>
+              )}
+              <Button type="submit" className="flat-button button-md w-full rounded-lg px-3 py-2" size="lg">
+                Sign In
+              </Button>
+            </form>
+
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                className="flat-button button-md w-full justify-center gap-3 rounded-lg px-3 py-2"
+                disabled={oauthLoading !== null}
+                onClick={() => void handleGoogleSignIn()}
+              >
+                <GoogleLogo className="h-4 w-4" />
+                {oauthLoading === "google" ? "Redirecting to Google" : "Continue with Google"}
+              </Button>
+              <p className="caption-5 mt-2 text-center leading-relaxed text-[#9B9B9B]">
+                Use your official KITSW email. Admin and staff access are detected from your email address.
+              </p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-3">
-              Smarter Campuses.
-              <br />
-              <span className="text-gradient">Happier Communities.</span>
-            </h1>
-            <p className="text-lg text-muted-foreground mb-8 max-w-md">
-              AI-powered campus maintenance and complaint management platform
-              connecting students, faculty, administrators, and maintenance teams.
+
+            <div className="border-t border-white/5 pt-6">
+              <p className="caption-5 mb-3 text-center text-[#9B9B9B]">
+                OR TRY A DEMO ACCOUNT
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {demoAccounts.map((acc) => (
+                  <Button
+                    key={acc.role}
+                    variant="outline"
+                    className="flat-button button-sm flex h-auto flex-col items-center gap-1 rounded-lg px-3 py-2"
+                    onClick={() => handleLogin(acc.role)}
+                  >
+                    <span className="caption-4">{acc.description}</span>
+                    <span className="caption-5 text-[#9B9B9B]">{acc.email}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <p className="caption-5 flex items-center justify-center gap-2 text-[#9B9B9B]">
+              <SignIn size={14} aria-hidden="true" />
+              New here? Sign in with Google to create your workspace.
             </p>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground/70">
-              <span className="h-2 w-2 rounded-full bg-[#22C98B]" />
-              Live demo data for KITSW, Warangal
-            </div>
-          </div>
-        </div>
-
-        {/* Right panel - login form */}
-        <div className="flex-1 flex items-center justify-center px-4 py-12 lg:max-w-lg">
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle className="text-2xl">Welcome back</CardTitle>
-              <CardDescription>
-                Sign in with your KITSW Google account. Your role is assigned automatically.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-foreground/90">
-                    Email address
-                  </label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="you@kitw.ac.in"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="password" className="text-sm font-medium text-foreground/90">
-                    Password
-                  </label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-                {error && (
-                  <div className="text-sm text-[#FF647C] bg-[#FF647C]/10 border border-[#FF647C]/20 rounded-xl px-3 py-2">
-                    {error}
-                  </div>
-                )}
-                <Button type="submit" className="w-full" size="lg">
-                  Sign In
-                </Button>
-              </form>
-
-              <div className="mt-5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-center gap-3 border-white/10 bg-white/[0.02] hover:bg-white/[0.06]"
-                  disabled={oauthLoading !== null}
-                  onClick={() => void handleGoogleSignIn()}
-                >
-                  <GoogleLogo className="h-4 w-4" />
-                  {oauthLoading === "google" ? "Redirecting to Google…" : "Continue with Google"}
-                </Button>
-                <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground/50">
-                  Use your official KITSW email. Admin and staff access are detected from your email address.
-                </p>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-white/[0.06]">
-                <p className="text-xs text-muted-foreground/60 mb-3 text-center">
-                  OR TRY A DEMO ACCOUNT
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {demoAccounts.map((acc) => (
-                    <Button
-                      key={acc.role}
-                      variant="outline"
-                      className="flex flex-col items-center gap-1 h-auto py-3"
-                      onClick={() => handleLogin(acc.role)}
-                    >
-                      <span className="text-xs font-medium">{acc.description}</span>
-                      <span className="text-[10px] text-muted-foreground/60">
-                        {acc.email}
-                      </span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }

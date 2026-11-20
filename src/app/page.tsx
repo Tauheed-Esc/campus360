@@ -1,248 +1,479 @@
+"use client";
+
+import { useState } from "react";
+import type { ElementType } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
-  BarChart3,
-  BellRing,
-  CheckCircle2,
-  ChevronRight,
-  ClipboardList,
+  Bell,
+  CaretRight,
+  ChartBar,
+  CheckCircle,
+  ClipboardText,
   GraduationCap,
-  LayoutDashboard,
+  House,
+  Lightning,
+  ListChecks,
   MapPin,
   ShieldCheck,
-  Sparkles,
+  Sparkle,
   Wrench,
-  Zap,
-} from "lucide-react";
+  X,
+} from "@phosphor-icons/react";
 import { Logo } from "@/components/layout/logo";
-import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/marketing/reveal";
+import { TaglineReveal } from "@/components/marketing/tagline-reveal";
 
-const features = [
+const navLinks = [
+  { label: "Platform", href: "#platform" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Questions", href: "#questions" },
+];
+
+const capabilities = [
   {
-    icon: <ClipboardList className="h-5 w-5" />,
-    title: "Report in seconds",
-    description:
-      "Give your campus team the details they need, from location and category to a photo of the issue.",
-    tone: "violet",
+    icon: ClipboardText,
+    title: "Reports with context",
+    body: "Students add the location, category, priority, and photo once. The request arrives with the details a maintenance team needs.",
   },
   {
-    icon: <Wrench className="h-5 w-5" />,
-    title: "Work that stays visible",
-    description:
-      "Follow every request from first report through assignment, repair, and student verification.",
-    tone: "cyan",
+    icon: Wrench,
+    title: "Tasks that stay assigned",
+    body: "Staff see accepted work, notes, and completion photos in one place. Every status change is recorded on the timeline.",
   },
   {
-    icon: <BarChart3 className="h-5 w-5" />,
-    title: "Insights for better campuses",
-    description:
-      "Help campus leaders spot recurring problems, balance team workloads, and improve response times.",
-    tone: "green",
+    icon: ChartBar,
+    title: "Decisions backed by data",
+    body: "Administrators compare volume, response time, and department load before the next campus review.",
   },
 ];
 
-const workflow = [
-  { number: "01", title: "Report", description: "Share what needs attention and where it is." },
-  { number: "02", title: "Route", description: "The right campus team reviews and takes ownership." },
-  { number: "03", title: "Resolve", description: "Track the work and confirm when the issue is fixed." },
+const steps = [
+  {
+    number: "01",
+    title: "Report",
+    body: "A student describes the issue and selects the building, floor, and room.",
+  },
+  {
+    number: "02",
+    title: "Route",
+    body: "An administrator reviews the report and assigns the right department and staff member.",
+  },
+  {
+    number: "03",
+    title: "Resolve",
+    body: "The staff team works the task, records notes, and the student confirms the result.",
+  },
+];
+
+const faqs = [
+  {
+    question: "Who can use Campus360?",
+    answer: "Students, maintenance staff, and administrators each get a workspace built for their responsibilities.",
+  },
+  {
+    question: "How are roles assigned?",
+    answer: "Roles are derived from the verified KITSW email address during sign in. No administrator needs to edit each profile.",
+  },
+  {
+    question: "Can students track progress?",
+    answer: "Yes. Each complaint has a timeline with status updates, assignment details, and resolution notes.",
+  },
+  {
+    question: "Can a student reopen an issue?",
+    answer: "If the fix is incomplete, the student can choose Still Not Fixed and the complaint returns to an open state.",
+  },
+  {
+    question: "What data is in the demo?",
+    answer: "The preview uses fictional KITSW Main Campus records with ten sample complaints and six maintenance departments.",
+  },
+  {
+    question: "Does this support more than one campus?",
+    answer: "The data model separates campuses from departments and email domains, so another college can be added without changing the app.",
+  },
 ];
 
 export default function Home() {
-  return (
-    <main className="min-h-screen overflow-hidden bg-[#080B16] text-[#F4F6FF]">
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_-15%,rgba(120,101,255,0.18),transparent_55%),radial-gradient(ellipse_at_100%_35%,rgba(0,212,255,0.08),transparent_38%)]" />
+  const [menuOpen, setMenuOpen] = useState(false);
 
-      <header className="relative z-10 border-b border-white/[0.06]">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="Campus360 home">
-            <Logo />
+  return (
+    <div className="min-h-screen bg-black text-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[#313131] focus:px-3 focus:py-2 focus:text-white focus:outline-none"
+      >
+        Skip to content
+      </a>
+
+      <header className="fixed left-1/2 top-4 z-40 w-[calc(100%-24px)] max-w-5xl -translate-x-1/2">
+        <nav
+          className="surface flex h-14 items-center justify-between rounded-2xl px-4 backdrop-blur-xl"
+          aria-label="Main navigation"
+        >
+          <Link href="/" aria-label="Campus360 home" className="focus-ring rounded-lg">
+            <Logo size={32} />
           </Link>
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-            <a href="#platform" className="text-sm text-[#929BB5] transition-colors hover:text-white">Platform</a>
-            <a href="#how-it-works" className="text-sm text-[#929BB5] transition-colors hover:text-white">How it works</a>
-            <a href="#campus" className="text-sm text-[#929BB5] transition-colors hover:text-white">For campuses</a>
-          </nav>
+
+          <div className="hidden items-center gap-8 md:flex">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="caption-4 text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base focus-ring rounded"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+
           <div className="flex items-center gap-3">
-            <Link href="/login" className="hidden text-sm font-medium text-[#C5CBE0] transition-colors hover:text-white sm:inline-flex">
+            <Link
+              href="/login"
+              className="caption-4 hidden text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base focus-ring rounded sm:block"
+            >
               Sign in
             </Link>
-            <Button asChild variant="gradient" size="sm" className="gap-2">
-              <Link href="/login">Open Campus360 <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+            <Link
+              href="/login"
+              className="flat-button button-sm focus-ring inline-flex items-center gap-2 rounded-lg px-3 py-2"
+            >
+              Open Campus360
+              <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-lg bg-[#272727] md:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+            >
+              <span
+                className={`absolute h-px w-4 bg-white transition-transform duration-500 motion-base ${menuOpen ? "rotate-45" : "-translate-y-1"}`}
+              />
+              <span
+                className={`absolute h-px w-4 bg-white transition-transform duration-500 motion-base ${menuOpen ? "-rotate-45" : "translate-y-1"}`}
+              />
+            </button>
           </div>
-        </div>
+        </nav>
+
+        {menuOpen && (
+          <div className="fixed inset-0 top-0 z-50 bg-[#181818]/95 backdrop-blur-2xl md:hidden">
+            <div className="flex h-16 items-center justify-between px-5">
+              <Link href="/" aria-label="Campus360 home" onClick={() => setMenuOpen(false)}>
+                <Logo size={32} />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                className="focus-ring flex h-9 w-9 items-center justify-center rounded-lg bg-[#272727]"
+                aria-label="Close menu"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex flex-col gap-2 px-5 pt-12">
+              {navLinks.map((link, index) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="heading-5 border-b border-white/5 py-4 text-white"
+                  style={{ animation: `menu-in 500ms var(--ease) ${index * 60}ms both` }}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="heading-5 border-b border-white/5 py-4 text-white"
+                style={{ animation: `menu-in 500ms var(--ease) 180ms both` }}
+              >
+                Sign in
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
-      <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.02fr_.98fr] lg:gap-10 lg:pb-28 lg:pt-28">
-        <div className="relative">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#7865FF]/25 bg-[#7865FF]/[0.08] px-3.5 py-2 text-xs font-medium text-[#C4BCFF]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Campus maintenance, thoughtfully connected
+      <main id="main">
+        <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-24 pt-36 sm:px-8 lg:grid-cols-2 lg:items-center lg:pt-44">
+          <div className="max-w-[680px]">
+            <div className="surface mb-6 inline-flex items-center gap-2 rounded-full px-3 py-2">
+              <Sparkle size={16} className="text-primary" aria-hidden="true" />
+              <span className="caption-4 text-[#9B9B9B]">Campus maintenance, connected</span>
+            </div>
+            <h1 className="hero-gradient-text heading-1">
+              Every campus issue.
+              <br />
+              One clear path to resolution.
+            </h1>
+            <p className="body-3 mt-6 max-w-[680px] text-[#9B9B9B]">
+              Campus360 connects students, maintenance teams, and campus administrators so reports move from first note to verified fix with every update visible.
+            </p>
+            <Link
+              href="/login"
+              className="flat-button button-md focus-ring mt-8 inline-flex items-center gap-2 rounded-lg px-3 py-2"
+            >
+              Open Campus360
+              <ArrowRight size={18} weight="bold" aria-hidden="true" />
+            </Link>
+            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+              <Proof text="6 maintenance departments" />
+              <Proof text="10 sample complaints" />
+              <Proof text="3 role portals" />
+            </div>
           </div>
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[64px]">
-            A better campus
-            <br />
-            <span className="bg-gradient-to-r from-[#A99BFF] via-[#7865FF] to-[#00D4FF] bg-clip-text text-transparent">starts with being heard.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-[#929BB5] sm:text-lg sm:leading-8">
-            Campus360 brings students, maintenance teams, and campus leaders together to report issues, coordinate repairs, and make campus life work better for everyone.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild variant="gradient" size="lg" className="gap-2">
-              <Link href="/login">Get started <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="gap-2">
-              <a href="#how-it-works">See how it works <ChevronRight className="h-4 w-4" /></a>
-            </Button>
-          </div>
-          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-[#929BB5]">
-            <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#22C98B]" /> Clear issue tracking</span>
-            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#00D4FF]" /> Campus-focused access</span>
-          </div>
-        </div>
 
-        <div className="relative mx-auto w-full max-w-[560px]">
-          <div className="absolute -inset-8 rounded-[40px] bg-gradient-to-br from-[#7865FF]/15 via-transparent to-[#00D4FF]/10 blur-2xl" />
-          <div className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0D1222]/90 p-4 shadow-[0_32px_100px_-35px_rgba(0,0,0,.9)] backdrop-blur-2xl sm:p-5">
-            <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7865FF]/15 text-[#A99BFF]"><LayoutDashboard className="h-4 w-4" /></div>
-                <div><p className="text-sm font-semibold">Campus overview</p><p className="mt-0.5 text-[11px] text-[#929BB5]">KITSW · Warangal</p></div>
-              </div>
-              <span className="rounded-full border border-[#22C98B]/20 bg-[#22C98B]/10 px-2.5 py-1 text-[10px] font-medium text-[#22C98B]">Demo workspace</span>
-            </div>
-            <div className="grid grid-cols-3 gap-3 py-4">
-              <Metric label="Open issues" value="12" color="text-[#A99BFF]" />
-              <Metric label="In progress" value="08" color="text-[#00D4FF]" />
-              <Metric label="Resolved" value="34" color="text-[#22C98B]" />
-            </div>
-            <div className="rounded-2xl border border-white/[0.07] bg-[#11182B]/90 p-4">
-              <div className="mb-4 flex items-center justify-between">
-                <div><p className="text-sm font-semibold">Recent requests</p><p className="mt-1 text-xs text-[#929BB5]">A live view of campus work</p></div>
-                <span className="text-[10px] text-[#929BB5]">Today</span>
-              </div>
-              <div className="space-y-2.5">
-                <RequestRow icon={<Zap className="h-4 w-4" />} title="Lighting repair · Lecture Hall A" location="Academic Block · Floor 3" status="In progress" tone="cyan" />
-                <RequestRow icon={<Wrench className="h-4 w-4" />} title="Water leak · Chemistry Lab" location="Science Complex · Floor 1" status="Assigned" tone="violet" />
-                <RequestRow icon={<CheckCircle2 className="h-4 w-4" />} title="Wi-Fi access · Library" location="Central Library · Ground floor" status="Resolved" tone="green" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#7865FF]/20 bg-gradient-to-r from-[#7865FF]/10 to-[#00D4FF]/[0.04] p-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7865FF]/15 text-[#A99BFF]"><Sparkles className="h-4 w-4" /></div>
-              <div className="min-w-0 flex-1"><p className="text-xs font-medium">Campus insight</p><p className="mt-0.5 truncate text-[10px] text-[#929BB5]">Electrical reports are trending up this week.</p></div>
-              <ArrowUpRight className="h-4 w-4 text-[#929BB5]" />
-            </div>
-          </div>
-          <div className="absolute -bottom-6 -left-6 hidden items-center gap-3 rounded-2xl border border-white/10 bg-[#11182B]/95 px-4 py-3 shadow-xl backdrop-blur-xl sm:flex">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#22C98B]/10 text-[#22C98B]"><BellRing className="h-4 w-4" /></div>
-            <div><p className="text-xs font-semibold">Every update, in one place</p><p className="mt-1 text-[10px] text-[#929BB5]">From report to resolution</p></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="platform" className="relative z-10 border-y border-white/[0.06] bg-[#0D1222]/50">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#00D4FF]">One connected platform</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Less chasing. More campus care.</h2>
-            <p className="mt-4 text-sm leading-7 text-[#929BB5] sm:text-base">A clear, shared workflow helps everyone know what needs attention, who is handling it, and what happens next.</p>
-          </div>
-          <div className="mt-9 grid gap-4 md:grid-cols-3">
-            {features.map((feature) => (
-              <article key={feature.title} className="group rounded-2xl border border-white/[0.07] bg-[#11182B]/65 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:bg-[#11182B]">
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl border ${feature.tone === "violet" ? "border-[#7865FF]/20 bg-[#7865FF]/10 text-[#A99BFF]" : feature.tone === "cyan" ? "border-[#00D4FF]/20 bg-[#00D4FF]/10 text-[#00D4FF]" : "border-[#22C98B]/20 bg-[#22C98B]/10 text-[#22C98B]"}`}>
-                  {feature.icon}
+          <div className="surface mx-auto w-full max-w-xl rounded-2xl p-2">
+            <div className="surface-raised overflow-hidden rounded-lg">
+              <div className="flex items-center justify-between p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#313131]">
+                    <House size={18} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="title-4">Campus overview</p>
+                    <p className="caption-5 text-[#9B9B9B]">KITSW Main Campus</p>
+                  </div>
                 </div>
-                <h3 className="mt-5 text-base font-semibold">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#929BB5]">{feature.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="relative z-10 mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7865FF]">Simple by design</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">From “something’s broken” to “all fixed.”</h2>
-            <p className="mt-4 text-sm leading-7 text-[#929BB5]">A transparent process keeps campus communities informed while teams focus on getting the work done.</p>
-            <Button asChild variant="outline" className="mt-6 gap-2">
-              <Link href="/login">Explore the demo <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
-          </div>
-          <div className="space-y-3">
-            {workflow.map((step, index) => (
-              <div key={step.number} className="flex gap-4 rounded-2xl border border-white/[0.07] bg-[#11182B]/60 p-5">
-                <span className="font-mono text-sm text-[#7865FF]">{step.number}</span>
-                <div className="flex-1"><h3 className="text-sm font-semibold">{step.title}</h3><p className="mt-1 text-sm text-[#929BB5]">{step.description}</p></div>
-                {index < workflow.length - 1 && <ChevronRight className="mt-1 h-4 w-4 text-white/20" />}
+                <span className="caption-5 rounded-full bg-[#313131] px-3 py-1">Demo</span>
               </div>
+
+              <div className="grid grid-cols-3 gap-2 px-4 pb-4">
+                <Metric label="Open" value="04" />
+                <Metric label="Active" value="03" />
+                <Metric label="Done" value="03" />
+              </div>
+
+              <div className="surface-sunken m-4 rounded-lg p-4">
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="title-4">Recent requests</p>
+                  <p className="caption-5 text-[#9B9B9B]">Today</p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <RequestRow
+                    icon={Lightning}
+                    title="Lighting repair in Lecture Hall A"
+                    location="Academic Block A, Floor 3"
+                    status="Active"
+                  />
+                  <RequestRow
+                    icon={Wrench}
+                    title="Water leak in Chemistry Lab"
+                    location="Science Complex, Floor 1"
+                    status="Assigned"
+                  />
+                  <RequestRow
+                    icon={CheckCircle}
+                    title="Network access in Library"
+                    location="Central Library, Ground"
+                    status="Done"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="platform" className="border-y border-white/5 bg-[#181818]">
+          <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+            <Reveal>
+              <div className="max-w-2xl">
+                <p className="caption-3 uppercase tracking-widest text-primary">One connected platform</p>
+                <h2 className="heading-4 mt-4">The report to repair gap, closed.</h2>
+                <p className="body-3 mt-4 text-[#9B9B9B]">
+                  A shared record keeps everyone aligned from the first student report to the final confirmation.
+                </p>
+              </div>
+            </Reveal>
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
+              {capabilities.map((item) => (
+                <Reveal key={item.title}>
+                  <article className="surface h-full rounded-2xl p-6 transition-transform duration-500 motion-base hover:-translate-y-1">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#313131]">
+                      <item.icon size={22} className="text-white" aria-hidden="true" />
+                    </div>
+                    <h3 className="title-2 mt-5">{item.title}</h3>
+                    <p className="body-6 mt-2 text-[#9B9B9B]">{item.body}</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <TaglineReveal />
+
+        <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="caption-3 uppercase tracking-widest text-primary">How it works</p>
+              <h2 className="heading-4 mt-4">Three steps, no guesswork.</h2>
+            </div>
+          </Reveal>
+          <div className="mt-12 grid gap-4 md:grid-cols-3">
+            {steps.map((step) => (
+              <Reveal key={step.number}>
+                <article className="surface h-full rounded-2xl p-6">
+                  <p className="caption-3 text-primary">{step.number}</p>
+                  <h3 className="title-2 mt-4">{step.title}</h3>
+                  <p className="body-6 mt-2 text-[#9B9B9B]">{step.body}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section id="campus" className="relative z-10 mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-24">
-        <div className="relative overflow-hidden rounded-[24px] border border-[#7865FF]/20 bg-gradient-to-br from-[#171637] via-[#11182B] to-[#0D1B2A] p-7 sm:p-10 lg:p-12">
-          <div className="absolute -right-12 -top-20 h-64 w-64 rounded-full bg-[#7865FF]/10 blur-3xl" />
-          <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-[#BDB4FF]"><GraduationCap className="h-4 w-4" /> Built for campus communities</div>
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Make every campus issue easier to solve.</h2>
-              <p className="mt-3 text-sm leading-6 text-[#A5ADC4]">See Campus360 in action with the KITSW, Warangal demonstration workspace.</p>
-              <p className="mt-4 inline-flex items-center gap-2 text-xs text-[#929BB5]"><MapPin className="h-3.5 w-3.5 text-[#00D4FF]" /> KITSW, Warangal · Demonstration data</p>
-            </div>
-            <Button asChild variant="gradient" size="lg" className="shrink-0 gap-2">
-              <Link href="/login">Enter the demo <ArrowRight className="h-4 w-4" /></Link>
-            </Button>
+        <section className="border-y border-white/5 bg-[#181818]">
+          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:items-center">
+            <Reveal>
+              <div>
+                <p className="caption-3 uppercase tracking-widest text-primary">Built for campus teams</p>
+                <h2 className="heading-4 mt-4">One workspace for every responsibility.</h2>
+                <p className="body-3 mt-4 text-[#9B9B9B]">
+                  Students submit and verify. Staff accept and resolve. Administrators assign, review, and measure. Each view shows only what that role needs.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <RolePill icon={GraduationCap} label="Student portal" />
+                  <RolePill icon={Wrench} label="Staff portal" />
+                  <RolePill icon={ShieldCheck} label="Admin command center" />
+                </div>
+              </div>
+            </Reveal>
+            <Reveal>
+              <blockquote className="surface rounded-2xl p-8">
+                <div className="flex items-center gap-2 text-primary">
+                  <Bell size={18} aria-hidden="true" />
+                  <span className="caption-3 uppercase tracking-widest">Demo account view</span>
+                </div>
+                <p className="title-1 mt-6">
+                  The timeline gave our demonstration team one place to see who owned each repair and when the student confirmed it.
+                </p>
+                <footer className="mt-6 border-t border-white/5 pt-4">
+                  <p className="title-4">Ananya Iyer</p>
+                  <p className="caption-5 text-[#9B9B9B]">Student representative, KITSW demonstration workspace</p>
+                </footer>
+              </blockquote>
+            </Reveal>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <footer className="relative z-10 border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-7 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3"><Logo size={30} /><span className="hidden text-xs text-[#929BB5] sm:inline">Smarter Campuses. Happier Communities.</span></div>
-          <div className="flex items-center gap-5 text-xs text-[#929BB5]"><Link href="/login" className="transition-colors hover:text-white">Sign in</Link><span>© {new Date().getFullYear()} Campus360</span></div>
+        <section id="questions" className="mx-auto max-w-4xl px-5 py-24 sm:px-8">
+          <Reveal>
+            <h2 className="heading-4">Questions before you begin.</h2>
+          </Reveal>
+          <div className="mt-10 grid gap-3">
+            {faqs.map((faq, index) => (
+              <Reveal key={faq.question}>
+                <details className="surface group rounded-xl p-5">
+                  <summary className="title-4 flex cursor-pointer list-none items-center justify-between gap-4">
+                    {faq.question}
+                    <CaretRight
+                      size={16}
+                      className="shrink-0 transition-transform duration-500 motion-base group-open:rotate-90"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="body-6 mt-3 text-[#9B9B9B]">{faq.answer}</p>
+                  <span className="sr-only">Question {index + 1}</span>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+          <Reveal>
+            <div className="surface rounded-2xl p-8 text-center sm:p-12">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-[#313131]">
+                <MapPin size={24} aria-hidden="true" />
+              </div>
+              <h2 className="heading-4 mt-6">Open the KITSW demo workspace.</h2>
+              <p className="body-3 mx-auto mt-4 max-w-xl text-[#9B9B9B]">
+                Explore the student, staff, and administrator views with realistic demonstration records.
+              </p>
+              <Link
+                href="/login"
+                className="flat-button button-md focus-ring mt-8 inline-flex items-center gap-2 rounded-lg px-3 py-2"
+              >
+                Open Campus360
+                <ArrowRight size={18} weight="bold" aria-hidden="true" />
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+
+      <footer className="border-t border-white/5 bg-[#181818]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div>
+            <Logo size={32} />
+            <p className="caption-5 mt-3 text-[#9B9B9B]">Smarter Campuses. Happier Communities.</p>
+          </div>
+          <div className="flex flex-wrap gap-6">
+            <Link href="/privacy" className="caption-5 text-[#9B9B9B] hover:text-white">Privacy</Link>
+            <Link href="/terms" className="caption-5 text-[#9B9B9B] hover:text-white">Terms</Link>
+            <Link href="/login" className="caption-5 text-[#9B9B9B] hover:text-white">Sign in</Link>
+            <p className="caption-5 text-[#9B9B9B]">© {new Date().getFullYear()} Campus360</p>
+          </div>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
 
-function Metric({ label, value, color }: { label: string; value: string; color: string }) {
+function Proof({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-      <p className="text-[10px] text-[#929BB5]">{label}</p>
-      <p className={`mt-1 text-xl font-semibold ${color}`}>{value}</p>
+    <span className="inline-flex items-center gap-2">
+      <CheckCircle size={16} className="text-primary" aria-hidden="true" />
+      <span className="caption-5 text-[#9B9B9B]">{text}</span>
+    </span>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="surface rounded-lg p-3">
+      <p className="caption-5 text-[#9B9B9B]">{label}</p>
+      <p className="title-1 mt-1">{value}</p>
     </div>
   );
 }
 
 function RequestRow({
-  icon,
+  icon: Icon,
   title,
   location,
   status,
-  tone,
 }: {
-  icon: React.ReactNode;
+  icon: ElementType;
   title: string;
   location: string;
   status: string;
-  tone: "violet" | "cyan" | "green";
 }) {
-  const toneClasses = {
-    violet: "bg-[#7865FF]/10 text-[#A99BFF]",
-    cyan: "bg-[#00D4FF]/10 text-[#00D4FF]",
-    green: "bg-[#22C98B]/10 text-[#22C98B]",
-  };
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/[0.05] bg-white/[0.015] p-3">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${toneClasses[tone]}`}>{icon}</div>
-      <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium">{title}</p><p className="mt-1 truncate text-[10px] text-[#929BB5]">{location}</p></div>
-      <span className={`hidden shrink-0 rounded-full px-2 py-1 text-[9px] font-medium sm:inline-flex ${toneClasses[tone]}`}>{status}</span>
+    <div className="surface flex items-center gap-3 rounded-lg p-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#313131]">
+        <Icon size={18} aria-hidden="true" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="title-5 truncate">{title}</p>
+        <p className="caption-5 mt-1 truncate text-[#9B9B9B]">{location}</p>
+      </div>
+      <span className="caption-5 hidden rounded-full bg-[#313131] px-3 py-1 sm:inline-flex">
+        {status}
+      </span>
     </div>
+  );
+}
+
+function RolePill({ icon: Icon, label }: { icon: ElementType; label: string }) {
+  return (
+    <span className="surface inline-flex items-center gap-2 rounded-full px-3 py-2">
+      <Icon size={16} aria-hidden="true" />
+      <span className="caption-5">{label}</span>
+    </span>
   );
 }

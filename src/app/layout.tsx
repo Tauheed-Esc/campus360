@@ -15,9 +15,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Campus360 — Smarter Campuses. Happier Communities.",
+  metadataBase: new URL("https://campus360.example.edu"),
+  title: {
+    default: "Campus360 — Smarter Campuses. Happier Communities.",
+    template: "%s | Campus360",
+  },
   description:
-    "AI-powered campus maintenance and complaint management platform connecting students, faculty, administrators, and maintenance teams.",
+    "Campus360 connects students, maintenance teams, and campus administrators so reports move from first note to verified fix with every update visible.",
+  openGraph: {
+    type: "website",
+    siteName: "Campus360",
+    title: "Campus360 — Smarter Campuses. Happier Communities.",
+    description:
+      "Report campus issues, track repairs, and manage maintenance work in one shared workspace.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Campus360",
+    description: "One shared workspace for campus maintenance.",
+  },
 };
 
 export default function RootLayout({

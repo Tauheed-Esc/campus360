@@ -3,23 +3,22 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Search,
   Bell,
-  ChevronDown,
-  LogOut,
-  User,
-  Settings,
-  CheckCheck,
+  CaretDown,
+  CheckCircle,
   FileText,
+  List,
+  MagnifyingGlass,
+  SignOut,
+  Gear,
+  User,
+  WarningCircle,
+  ArrowsClockwise,
   Wrench,
-  AlertCircle,
-  RefreshCw,
-  Menu,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/contexts/AppContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,22 +37,16 @@ import type { Notification } from "@/lib/types";
 
 const roleLabels: Record<string, string> = {
   student: "Student",
-  staff: "Maintenance Staff",
+  staff: "Maintenance staff",
   admin: "Administrator",
 };
 
-const roleColors: Record<string, string> = {
-  student: "bg-[#00D4FF]/15 text-[#00D4FF]",
-  staff: "bg-[#FFB84D]/15 text-[#FFB84D]",
-  admin: "bg-[#7865FF]/15 text-[#7865FF]",
-};
-
 const notifIcons: Record<Notification["type"], React.ReactNode> = {
-  complaint_submitted: <FileText className="h-4 w-4 text-[#7865FF]" />,
-  complaint_assigned: <Wrench className="h-4 w-4 text-[#00D4FF]" />,
-  status_changed: <RefreshCw className="h-4 w-4 text-[#FFB84D]" />,
-  task_completed: <CheckCheck className="h-4 w-4 text-[#22C98B]" />,
-  complaint_reopened: <AlertCircle className="h-4 w-4 text-[#FF647C]" />,
+  complaint_submitted: <FileText size={18} aria-hidden="true" />,
+  complaint_assigned: <Wrench size={18} aria-hidden="true" />,
+  status_changed: <ArrowsClockwise size={18} aria-hidden="true" />,
+  task_completed: <CheckCircle size={18} aria-hidden="true" />,
+  complaint_reopened: <WarningCircle size={18} aria-hidden="true" />,
 };
 
 export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
@@ -97,56 +90,61 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-[#080B16]/80 backdrop-blur-xl">
-      <div className="flex h-full items-center gap-3 px-4 md:px-6">
+    <header className="sticky top-0 z-30 border-b border-white/5 bg-black/90 backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         <button
           onClick={onMenuClick}
-          className="lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
+          className="focus-ring rounded-lg p-2 text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base lg:hidden"
           aria-label="Open menu"
         >
-          <Menu className="h-5 w-5" />
+          <List size={20} />
         </button>
 
-        <div className="hidden md:flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground/60">Campus:</span>
-          <span className="font-medium text-foreground">KITSW, Warangal</span>
+        <div className="hidden items-center gap-2 text-sm md:flex">
+          <span className="caption-5 text-[#9B9B9B]">Campus</span>
+          <span className="title-5 text-white">KITSW, Warangal</span>
         </div>
 
-        <form onSubmit={handleSearch} className="flex-1 max-w-md ml-auto md:ml-4">
+        <form onSubmit={handleSearch} className="ml-auto max-w-md flex-1 md:ml-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
+            <MagnifyingGlass
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9B9B9B]"
+              aria-hidden="true"
+            />
             <input
-              type="text"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search complaints, tasks..."
-              className="w-full h-9 pl-9 pr-3 rounded-xl border border-white/10 bg-white/[0.03] text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/40 transition-colors"
+              placeholder="Search complaints, tasks"
+              aria-label="Search complaints and tasks"
+              className="focus-ring h-10 w-full rounded-lg border border-white/5 bg-[#181818] pl-9 pr-3 text-sm text-white placeholder:text-[#9B9B9B]"
             />
           </div>
         </form>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="ml-auto flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
               <button
-                className="relative p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors"
+                className="focus-ring relative rounded-lg p-2 text-[#9B9B9B] transition-colors duration-300 hover:bg-[#272727] hover:text-white motion-base"
                 aria-label="Notifications"
               >
-                <Bell className="h-5 w-5" />
+                <Bell size={20} />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF647C] px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF647C] px-1 text-xs font-semibold text-white">
                     {unreadCount}
                   </span>
                 )}
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                <span className="text-sm font-semibold">Notifications</span>
+            <PopoverContent align="end" className="surface w-80 p-0">
+              <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
+                <span className="title-4">Notifications</span>
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllNotificationsRead}
-                    className="text-xs text-primary hover:underline"
+                    className="caption-5 text-primary transition-opacity duration-300 hover:opacity-70"
                   >
                     Mark all read
                   </button>
@@ -154,8 +152,8 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
               </div>
               <div className="max-h-80 overflow-y-auto">
                 {userNotifications.length === 0 ? (
-                  <div className="p-6 text-center text-sm text-muted-foreground">
-                    No notifications yet
+                  <div className="p-6 text-center">
+                    <p className="body-6 text-[#9B9B9B]">No notifications yet</p>
                   </div>
                 ) : (
                   userNotifications.slice(0, 8).map((n) => (
@@ -163,24 +161,20 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
                       key={n.id}
                       onClick={() => markNotificationRead(n.id)}
                       className={cn(
-                        "flex w-full items-start gap-3 px-4 py-3 text-left border-b border-white/[0.04] hover:bg-white/[0.03] transition-colors",
-                        !n.read && "bg-primary/[0.04]"
+                        "flex w-full items-start gap-3 border-b border-white/5 px-4 py-3 text-left transition-colors duration-300 hover:bg-[#272727] motion-base",
+                        !n.read && "bg-[#181818]"
                       )}
                     >
-                      <span className="mt-0.5 flex-shrink-0">{notifIcons[n.type]}</span>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">
-                          {n.title}
-                        </p>
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {n.message}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground/60 mt-1">
-                          {timeAgo(n.createdAt)}
-                        </p>
-                      </div>
+                      <span className="mt-0.5 shrink-0 text-[#9B9B9B]">
+                        {notifIcons[n.type]}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="title-5 block truncate text-white">{n.title}</span>
+                        <span className="caption-5 mt-1 block text-[#9B9B9B]">{n.message}</span>
+                        <span className="caption-5 mt-1 block text-[#9B9B9B]">{timeAgo(n.createdAt)}</span>
+                      </span>
                       {!n.read && (
-                        <span className="mt-1.5 h-2 w-2 rounded-full bg-primary flex-shrink-0" />
+                        <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#7865FF]" />
                       )}
                     </button>
                   ))
@@ -191,50 +185,38 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 rounded-xl p-1 pr-2 hover:bg-white/[0.06] transition-colors">
+              <button className="focus-ring flex items-center gap-2 rounded-lg p-1 pr-2 transition-colors duration-300 hover:bg-[#272727] motion-base">
                 <Avatar className="h-8 w-8">
                   <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                 </Avatar>
-                <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-sm font-medium text-foreground">
-                    {currentUser?.name ?? "Guest"}
-                  </span>
-                  <span className="text-[10px] text-muted-foreground/70">
+                <span className="hidden flex-col items-start leading-tight sm:flex">
+                  <span className="title-5 text-white">{currentUser?.name ?? "Guest"}</span>
+                  <span className="caption-5 text-[#9B9B9B]">
                     {currentRole ? roleLabels[currentRole] : "Not signed in"}
                   </span>
-                </div>
-                <ChevronDown className="h-4 w-4 text-muted-foreground/60 hidden sm:block" />
+                </span>
+                <CaretDown size={16} className="hidden text-[#9B9B9B] sm:block" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuContent align="end" className="surface w-56">
               <DropdownMenuLabel>
-                <div className="flex flex-col">
-                  <span className="text-sm">{currentUser?.name ?? "Guest"}</span>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {currentUser?.email ?? ""}
-                  </span>
-                </div>
+                <span className="block title-4">{currentUser?.name ?? "Guest"}</span>
+                <span className="mt-1 block caption-5 text-[#9B9B9B]">
+                  {currentUser?.email ?? ""}
+                </span>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {currentRole && (
-                <div className="px-2 py-1.5">
-                  <Badge className={cn("text-[10px]", roleColors[currentRole])}>
-                    {roleLabels[currentRole]}
-                  </Badge>
-                </div>
-              )}
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white/5" />
               <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
-                <User className="h-4 w-4" />
+                <User size={16} aria-hidden="true" />
                 Profile
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
-                <Settings className="h-4 w-4" />
+                <Gear size={16} aria-hidden="true" />
                 Settings
               </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-white/5" />
               <DropdownMenuItem onClick={handleLogout} className="text-[#FF647C]">
-                <LogOut className="h-4 w-4" />
+                <SignOut size={16} aria-hidden="true" />
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>
