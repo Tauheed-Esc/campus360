@@ -7,7 +7,7 @@ import {
   CaretLeft,
   CaretRight,
   ChartBar,
-  CircleQuestion,
+  Question,
   ClipboardText,
   Gear,
   House,
@@ -39,7 +39,7 @@ const navItems: NavItem[] = [
   { label: "Departments", href: "/dashboard/departments", icon: <Buildings size={20} />, roles: ["admin"] },
   { label: "Team management", href: "/dashboard/team", icon: <UsersThree size={20} />, roles: ["admin"] },
   { label: "Settings", href: "/dashboard/settings", icon: <Gear size={20} />, roles: ["student", "staff", "admin"] },
-  { label: "Help and support", href: "/dashboard/help", icon: <CircleQuestion size={20} />, roles: ["student", "staff", "admin"] },
+  { label: "Help and support", href: "/dashboard/help", icon: <Question size={20} />, roles: ["student", "staff", "admin"] },
 ];
 
 export function Sidebar() {
