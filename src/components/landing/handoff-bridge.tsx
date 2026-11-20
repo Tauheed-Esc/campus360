@@ -65,8 +65,7 @@ export function HandoffBridge() {
       if (Math.abs(p - lastP) < 0.00005) return;
       lastP = p;
 
-      const shade = Math.round(lerp(24, 0, smoothstep(range(p, 0.55, 1))));
-      root.style.backgroundColor = `rgb(${shade} ${shade} ${shade})`;
+      root.style.backgroundColor = "#000000";
 
       const intro = smoothstep(range(p, 0.02, 0.2));
       const split = smoothstep(range(p, 0.12, 0.52));
@@ -107,7 +106,7 @@ export function HandoffBridge() {
       ref={rootRef}
       id="handoff"
       aria-labelledby="handoff-title"
-      className="relative overflow-hidden bg-[#181818]"
+      className="relative overflow-hidden bg-black"
       style={{ height: `${SECTION_VH}svh` }}
     >
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-6">
