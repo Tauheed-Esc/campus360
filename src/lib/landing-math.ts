@@ -8,6 +8,8 @@ export const range = (v: number, a: number, b: number) =>
 
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
+export const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
 export function pinProgress(el: HTMLElement) {
   const rect = el.getBoundingClientRect();
   const vh = window.innerHeight;

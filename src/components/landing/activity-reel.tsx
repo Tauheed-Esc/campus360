@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, CheckCircle, ClockCounterClockwise, Wrench } from "@phosphor-icons/react/ssr";
 import { onFrame } from "@/lib/landing-scroll";
-import { clamp, pinProgress, range } from "@/lib/landing-math";
+import { clamp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
 const SECTION_VH = 220;
 
@@ -62,7 +62,7 @@ export function ActivityReel() {
       lastP = p;
 
       const vw = window.innerWidth;
-      const k = range(p, 0.04, 0.96);
+      const k = smoothstep(range(p, 0.02, 0.98));
       const travel = Math.max(0, track.offsetLeft + track.scrollWidth - vw * 0.9);
       track.style.transform = `translate3d(${-k * travel}px, 0, 0)`;
 

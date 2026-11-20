@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react/ssr";
 import { Logo } from "@/components/layout/logo";
+import { scrollToHash } from "@/lib/landing-scroll";
 
 const links = [
   { label: "Overview", href: "#top" },
@@ -14,6 +15,12 @@ const links = [
 
 export function LandingHeader() {
   const [open, setOpen] = useState(false);
+
+  const handleNav = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setOpen(false);
+    scrollToHash(href);
+  };
 
   return (
     <header className="fixed inset-x-0 top-4 z-50">
@@ -26,6 +33,7 @@ export function LandingHeader() {
             <a
               key={link.href}
               href={link.href}
+              onClick={handleNav(link.href)}
               className="caption-4 text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base"
             >
               {link.label}
@@ -54,7 +62,7 @@ export function LandingHeader() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setOpen(false)}
+                onClick={handleNav(link.href)}
                 className="title-4 rounded-lg px-3 py-3 text-white hover:bg-[#272727]"
               >
                 {link.label}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { ActivityReel } from "@/components/landing/activity-reel";
+import { AutoScrollButton } from "@/components/landing/auto-scroll-button";
 import { CampusHero } from "@/components/landing/campus-hero";
 import { FinalCta } from "@/components/landing/final-cta";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -14,7 +15,7 @@ import { startLandingScroll } from "@/lib/landing-scroll";
 export default function Home() {
   const reduced = useReducedMotion();
 
-  useEffect(() => startLandingScroll(), [reduced]);
+  useEffect(() => startLandingScroll(reduced), [reduced]);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-black text-white">
@@ -33,6 +34,7 @@ export default function Home() {
         <FinalCta />
       </main>
       <LandingFooter />
+      <AutoScrollButton />
     </div>
   );
 }

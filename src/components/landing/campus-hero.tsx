@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowDown, CheckCircle, ClipboardText, Wrench } from "@phosphor-icons/react/ssr";
 import { onFrame } from "@/lib/landing-scroll";
-import { easeOutCubic, lerp, pinProgress, range } from "@/lib/landing-math";
+import { easeOutCubic, lerp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
-const STAGE_VH = 400;
+const STAGE_VH = 360;
 
 type Layer = "grid" | "campus" | "pins" | "panel" | "foreground";
 
@@ -94,7 +94,7 @@ export function CampusHero() {
       lensRef.current!.textContent = veil > 0.02 ? `DUST ${Math.round(veil * 100)}%` : "VIEW CLEAR";
 
       const settle = easeOutCubic(range(p, 0.04, 0.5));
-      const exit = range(p, 0.7, 1);
+      const exit = smoothstep(range(p, 0.72, 1));
 
       set("grid", lerp(6, 0, settle) - exit * 26, 0.35 + settle * 0.25);
       set("campus", lerp(12, 0, settle) - exit * 34);
@@ -118,7 +118,7 @@ export function CampusHero() {
     });
   }, []);
 
-  const layer = (name: Layer, content: React.ReactNode, className = "") => (
+  const layer = (name: Layer, content: ReactNode, className = "") => (
     <div
       key={name}
       ref={(el) => {
@@ -354,7 +354,7 @@ function ForegroundCard({
   title,
   meta,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   meta: string;
 }) {
