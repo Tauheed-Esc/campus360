@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Filter, ArrowUpDown, Plus, FileText, MapPin, User, Building2, MessageSquare, Upload, Check, X } from "lucide-react";
 import { getStatusColor, getPriorityColor, formatDate, timeAgo } from "@/lib/constants";
-import type { ComplaintStatus, Priority } from "@/lib/types";
+import type { ComplaintStatus, Department, Priority, Profile } from "@/lib/types";
 
 const CATEGORIES = [
   "Electrical",
@@ -43,7 +43,7 @@ const STATUSES = [
 
 export default function AllComplaintsPage() {
   const router = useRouter();
-  const { complaints, updateComplaintStatus, addNotification, assignComplaint, updateComplaintPriority } = useApp();
+  const { complaints, departments, profiles, updateComplaintStatus, addNotification, assignComplaint, updateComplaintPriority } = useApp();
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("");
@@ -227,6 +227,8 @@ export default function AllComplaintsPage() {
         {selectedComplaintData && (
           <ComplaintDetailModal
             complaint={selectedComplaintData}
+            departments={departments}
+            profiles={profiles}
             onClose={() => setSelectedComplaint(null)}
             onStatusChange={updateComplaintStatus}
             onAssign={assignComplaint}
@@ -240,18 +242,21 @@ export default function AllComplaintsPage() {
 
 function ComplaintDetailModal({
   complaint,
+  departments,
+  profiles,
   onClose,
   onStatusChange,
   onAssign,
   onPriorityChange,
 }: {
   complaint: any;
+  departments: Department[];
+  profiles: Profile[];
   onClose: () => void;
   onStatusChange: (id: string, status: any, note?: string, author?: string, authorRole?: any) => void;
   onAssign: (id: string, departmentId: string, staffId: string, staffName: string) => void;
   onPriorityChange: (id: string, priority: any) => void;
 }) {
-  const { departments, profiles } = useApp();
   const [status, setStatus] = useState<ComplaintStatus>(complaint.status);
   const [priority, setPriority] = useState(complaint.priority);
   const [departmentId, setDepartmentId] = useState(complaint.departmentId || "");
@@ -263,7 +268,8 @@ function ComplaintDetailModal({
 
   const handleAssign = () => {
     if (departmentId && staffId) {
-      onAssign(complaint.id, departmentId, staffId, staffId);
+      const staffName = profiles.find((p) => p.id === staffId)?.name || staffId;
+      onAssign(complaint.id, departmentId, staffId, staffName);
     }
   };
 
