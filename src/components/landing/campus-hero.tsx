@@ -1,0 +1,339 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ArrowDown, CheckCircle, ClipboardText, Wrench } from "@phosphor-icons/react/ssr";
+import { onFrame } from "@/lib/landing-scroll";
+import { easeOutCubic, lerp, pinProgress, range } from "@/lib/landing-math";
+
+const STAGE_VH = 400;
+
+type Layer = "grid" | "campus" | "pins" | "panel" | "foreground";
+
+type Mote = { x: number; y: number; r: number; s: number; a: number };
+
+export function CampusHero() {
+  const rootRef = useRef<HTMLElement>(null);
+  const layerRefs = useRef<Partial<Record<Layer, HTMLDivElement>>>({});
+  const veilRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLDivElement>(null);
+  const clockRef = useRef<HTMLParagraphElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const sync = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    let seed = 17;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const motes: Mote[] = Array.from({ length: 120 }, () => ({
+      x: rand(),
+      y: rand(),
+      r: 0.5 + rand() * 1.5,
+      s: 0.3 + rand(),
+      a: 0.2 + rand() * 0.5,
+    }));
+    let lastP = -1;
+
+    const set = (name: Layer, y: number, opacity = 1, scale = 1) => {
+      const el = layerRefs.current[name];
+      if (!el) return;
+      el.style.transform = `translate3d(0, ${y}vh, 0) scale(${scale})`;
+      el.style.opacity = String(opacity);
+    };
+
+    return onFrame((time) => {
+      const root = rootRef.current;
+      if (!root) return;
+      const { p, rect } = pinProgress(root);
+      if (rect.bottom < 0) return;
+
+      const veil = 1 - range(p, 0, 0.18);
+      if (veil > 0.001) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const dpr = canvas.width / Math.max(1, w);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#D8DEE8";
+        for (const m of motes) {
+          m.x = (m.x + 0.00035 * m.s) % 1;
+          m.y = (m.y - 0.00022 * m.s + 1) % 1;
+          ctx.globalAlpha = m.a * veil;
+          ctx.beginPath();
+          ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      if (Math.abs(p - lastP) < 0.00005) return;
+      lastP = p;
+
+      veilRef.current!.style.opacity = String(veil);
+      canvas.style.opacity = String(veil);
+
+      const settle = easeOutCubic(range(p, 0.04, 0.5));
+      const exit = range(p, 0.7, 1);
+
+      set("grid", lerp(6, 0, settle) - exit * 26, 0.35 + settle * 0.25);
+      set("campus", lerp(12, 0, settle) - exit * 34);
+      const pinsIn = easeOutCubic(range(p, 0.08, 0.34));
+      set("pins", lerp(10, 0, pinsIn) - exit * 42, pinsIn);
+      set("panel", lerp(18, 0, easeOutCubic(range(p, 0.12, 0.42))) - exit * 54, easeOutCubic(range(p, 0.12, 0.42)));
+      const cardsIn = easeOutCubic(range(p, 0.28, 0.58));
+      set("foreground", lerp(32, 0, cardsIn) - exit * 68, cardsIn);
+
+      const titleIn = easeOutCubic(range(p, 0.1, 0.26));
+      const titleOut = range(p, 0.42, 0.55);
+      const title = titleRef.current!;
+      title.style.opacity = String(titleIn * (1 - titleOut));
+      title.style.letterSpacing = `${lerp(0.42, 0.16, titleIn)}em`;
+      title.style.transform = `translate3d(0, ${-p * 5}vh, 0)`;
+
+      hudRef.current!.style.opacity = String(range(p, 0.02, 0.1) * (1 - range(p, 0.62, 0.74)));
+      const seconds = Math.floor(p * 5400);
+      clockRef.current!.textContent = `T+ ${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      progressRef.current!.textContent = `${Math.round(range(p, 0.04, 0.5) * 100)}%`;
+    });
+  }, []);
+
+  const layer = (name: Layer, content: React.ReactNode, className = "") => (
+    <div
+      key={name}
+      ref={(el) => {
+        if (el) layerRefs.current[name] = el;
+      }}
+      className={`absolute inset-0 will-change-transform ${className}`}
+      aria-hidden="true"
+    >
+      {content}
+    </div>
+  );
+
+  return (
+    <section
+      id="top"
+      ref={rootRef}
+      aria-label="Campus360 overview"
+      className="relative bg-black"
+      style={{ height: `${STAGE_VH}svh` }}
+    >
+      <div className="sticky top-0 h-[100svh] overflow-hidden bg-black text-white">
+        {layer(
+          "grid",
+          <div className="absolute inset-0 opacity-40">
+            <svg viewBox="0 0 1200 700" className="size-full" preserveAspectRatio="xMidYMid slice">
+              <g stroke="#313131" strokeWidth="1" fill="none">
+                {Array.from({ length: 14 }, (_, i) => (
+                  <line key={`v${i}`} x1={i * 92} y1="0" x2={i * 92 + 120} y2="700" />
+                ))}
+                {Array.from({ length: 9 }, (_, i) => (
+                  <line key={`h${i}`} x1="0" y1={i * 88} x2="1200" y2={i * 88 + 40} />
+                ))}
+              </g>
+            </svg>
+          </div>
+        )}
+
+        {layer(
+          "campus",
+          <div className="absolute inset-x-0 bottom-[8%] h-[62%]">
+            <svg viewBox="0 0 1200 420" className="size-full" preserveAspectRatio="none">
+              <path d="M0 420V270h120V190h90v80h110V120h130v150h120V210h110v60h120V150h140v120h120V220h140v200Z" fill="#181818" stroke="#313131" strokeWidth="2" />
+              <g fill="#272727">
+                <rect x="330" y="150" width="110" height="18" />
+                <rect x="330" y="190" width="110" height="18" />
+                <rect x="670" y="180" width="100" height="16" />
+                <rect x="670" y="220" width="100" height="16" />
+                <rect x="930" y="180" width="90" height="16" />
+              </g>
+              <g stroke="#7865FF" strokeWidth="2" opacity="0.6">
+                <path d="M60 300h260M420 250h220M700 290h260" />
+              </g>
+            </svg>
+          </div>
+        )}
+
+        {layer(
+          "pins",
+          <div className="absolute inset-0">
+            <Pin top="38%" left="18%" label="Electrical" tone="violet" />
+            <Pin top="52%" left="62%" label="Plumbing" tone="cyan" />
+            <Pin top="30%" left="78%" label="IT Support" tone="green" />
+          </div>
+        )}
+
+        {layer(
+          "panel",
+          <div className="absolute left-1/2 top-[14%] w-[min(88vw,42rem)] -translate-x-1/2">
+            <div className="surface rounded-2xl p-2">
+              <div className="surface-raised rounded-lg p-5">
+                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                  <div>
+                    <p className="title-4">Live campus overview</p>
+                    <p className="caption-5 mt-1 text-[#9B9B9B]">KITSW Main Campus · demonstration data</p>
+                  </div>
+                  <span className="caption-5 rounded-full bg-[#313131] px-3 py-1">Demo</span>
+                </div>
+                <div className="mt-5 grid grid-cols-3 gap-2">
+                  <Metric label="Sample reports" value="10" />
+                  <Metric label="Departments" value="06" />
+                  <Metric label="Portals" value="03" />
+                </div>
+                <div className="mt-5 flex items-center gap-3 rounded-lg border border-white/5 bg-[#181818] p-3">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-[#313131]">
+                    <ClipboardText size={18} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="title-5 truncate">Flickering lights in Lecture Hall A302</p>
+                    <p className="caption-5 mt-1 truncate text-[#9B9B9B]">Reported · Electrical · Academic Block A</p>
+                  </div>
+                  <CheckCircle size={18} className="text-primary" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div
+          ref={titleRef}
+          className="pointer-events-none absolute inset-x-0 top-[54%] text-center"
+          style={{ opacity: 0 }}
+        >
+          <h1 className="heading-2 text-white" style={{ marginRight: "-0.16em" }}>
+            EVERY ISSUE.
+            <br />
+            ONE CLEAR PATH.
+          </h1>
+          <p className="caption-4 mt-4 text-[#9B9B9B]">Report, assign, resolve, verify</p>
+        </div>
+
+        {layer(
+          "foreground",
+          <div className="absolute inset-x-0 bottom-[4%] mx-auto grid max-w-5xl gap-2 px-4 sm:grid-cols-3 sm:px-6">
+            <ForegroundCard
+              icon={<ClipboardText size={18} aria-hidden="true" />}
+              title="Report"
+              meta="Student submits the issue"
+            />
+            <ForegroundCard
+              icon={<Wrench size={18} aria-hidden="true" />}
+              title="Assign"
+              meta="Team accepts the work"
+            />
+            <ForegroundCard
+              icon={<CheckCircle size={18} aria-hidden="true" />}
+              title="Verify"
+              meta="Student confirms the fix"
+            />
+          </div>
+        )}
+
+        <div
+          ref={veilRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#131209]"
+        >
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
+            <p className="caption-4 text-[#9B9B9B]">Campus maintenance, connected</p>
+            <p className="heading-6 mt-4 text-white">Scroll to clear the dust</p>
+            <ArrowDown size={22} className="mt-6 animate-bounce text-primary motion-reduce:animate-none" aria-hidden="true" />
+          </div>
+        </div>
+        <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
+
+        <div
+          ref={hudRef}
+          aria-hidden="true"
+          className="brackets pointer-events-none absolute inset-4 font-mono text-[0.625rem] tracking-[0.14em] text-[#9B9B9B] uppercase sm:inset-6"
+          style={{ opacity: 0 }}
+        >
+          <div className="absolute left-3 top-16 space-y-1 md:left-4 md:top-20">
+            <p ref={clockRef}>T+ 00:00:00</p>
+            <p className="text-[#9B9B9B]/60">Mission clock</p>
+          </div>
+          <div className="absolute right-3 top-16 space-y-1 text-right md:right-4 md:top-20">
+            <p>
+              Reveal <span ref={progressRef} className="text-primary">0%</span>
+            </p>
+            <p className="text-[#9B9B9B]/60">Campus view</p>
+          </div>
+          <div className="absolute bottom-3 left-3 md:bottom-4 md:left-4">KITSW · 17.98°N 79.54°E</div>
+          <div className="absolute bottom-3 right-3 md:bottom-4 md:right-4">Demo workspace</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="surface rounded-lg p-3">
+      <p className="caption-5 text-[#9B9B9B]">{label}</p>
+      <p className="title-1 mt-1">{value}</p>
+    </div>
+  );
+}
+
+function Pin({
+  top,
+  left,
+  label,
+  tone,
+}: {
+  top: string;
+  left: string;
+  label: string;
+  tone: "violet" | "cyan" | "green";
+}) {
+  const color =
+    tone === "violet" ? "#7865FF" : tone === "cyan" ? "#00D4FF" : "#22C98B";
+  return (
+    <div className="absolute flex items-center gap-2" style={{ top, left }}>
+      <span className="relative flex size-3">
+        <span className="absolute inline-flex size-full animate-ping rounded-full opacity-30 motion-reduce:animate-none" style={{ background: color }} />
+        <span className="relative inline-flex size-3 rounded-full" style={{ background: color }} />
+      </span>
+      <span className="caption-5 rounded-full border border-white/5 bg-[#181818] px-2 py-1 text-white">{label}</span>
+    </div>
+  );
+}
+
+function ForegroundCard({
+  icon,
+  title,
+  meta,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  meta: string;
+}) {
+  return (
+    <div className="surface flex items-center gap-3 rounded-xl p-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#313131] text-primary">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="title-4 block">{title}</span>
+        <span className="caption-5 mt-1 block truncate text-[#9B9B9B]">{meta}</span>
+      </span>
+    </div>
+  );
+}
