@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { onFrame } from "@/lib/landing-scroll";
 import { clamp, lerp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
-const SECTION_VH = 220;
+const SECTION_VH = 240;
 
 type ActivityEntry = {
   status: string;
@@ -73,15 +73,16 @@ export function Activity3D() {
     if (!root) return;
 
     const apply = (progress: number) => {
-      const intro = smoothstep(range(progress, 0, 0.06));
+      const intro = smoothstep(range(progress, 0, 0.05));
       const step = progress * (activity.length - 1);
       const railHeight = railRef.current?.clientHeight ?? 0;
+      const cardStep = Math.max(118, railHeight * 0.42);
 
       root.style.backgroundColor = "#000000";
 
       if (stageRef.current) {
         stageRef.current.style.opacity = String(intro);
-        stageRef.current.style.transform = `perspective(1200px) rotateX(${lerp(10, 0, intro)}deg)`;
+        stageRef.current.style.transform = `perspective(1300px) rotateX(${lerp(8, 0, intro)}deg)`;
       }
 
       if (fillRef.current) {
@@ -97,19 +98,19 @@ export function Activity3D() {
         const focus = 1 - Math.min(1, Math.abs(offset));
         const direction = Math.sign(offset);
 
-        card.style.transform = `translate3d(-50%, calc(-50% + ${offset * 132}px), ${lerp(-120, 90, focus)}px) rotateX(${offset * -7}deg) rotateY(${direction * 6}deg) scale(${lerp(0.86, 1, focus)})`;
-        card.style.opacity = String(lerp(0.14, 1, focus));
+        card.style.transform = `translate3d(-50%, calc(-50% + ${offset * cardStep}px), ${lerp(-150, 120, focus)}px) rotateX(${offset * -8}deg) rotateY(${direction * 7}deg) scale(${lerp(0.82, 1.04, focus)})`;
+        card.style.opacity = String(lerp(0.12, 1, focus));
         card.style.zIndex = String(Math.round(focus * 10));
       });
 
       if (ringARef.current) {
-        ringARef.current.style.transform = `translate3d(-50%, -50%, -80px) rotateX(72deg) rotateZ(${progress * 190}deg)`;
+        ringARef.current.style.transform = `translate3d(-50%, -50%, -90px) rotateX(72deg) rotateZ(${progress * 190}deg)`;
       }
       if (ringBRef.current) {
-        ringBRef.current.style.transform = `translate3d(-50%, -50%, -110px) rotateY(68deg) rotateZ(${-progress * 150}deg)`;
+        ringBRef.current.style.transform = `translate3d(-50%, -50%, -130px) rotateY(68deg) rotateZ(${-progress * 150}deg)`;
       }
 
-      const activeIndex = clamp(Math.floor(step + 0.001), 0, activity.length - 1);
+      const activeIndex = clamp(Math.round(step), 0, activity.length - 1);
       const entry = activity[activeIndex];
       if (statusRef.current) statusRef.current.textContent = entry.status;
       if (titleRef.current) titleRef.current.textContent = entry.title;
@@ -143,16 +144,19 @@ export function Activity3D() {
       ref={rootRef}
       id="activity"
       aria-labelledby="activity-title"
-      className="relative overflow-hidden bg-black"
-      style={{ height: `${SECTION_VH}svh` }}
+      className="relative bg-black"
+      style={{ height: `${SECTION_VH}vh` }}
     >
-      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-4 py-14 text-center sm:px-6">
-        <div className="relative z-10 max-w-2xl">
+      <div
+        className="sticky top-0 flex flex-col items-center overflow-hidden px-4 py-10 text-center sm:px-6 sm:py-12"
+        style={{ position: "sticky", top: 0, height: "100vh" }}
+      >
+        <div className="relative z-10 max-w-2xl shrink-0">
           <p className="caption-3 uppercase tracking-widest text-primary">Activity log</p>
-          <h2 id="activity-title" className="heading-5 mt-4 text-white">
+          <h2 id="activity-title" className="heading-5 mt-3 text-white sm:mt-4">
             Every update, on the record.
           </h2>
-          <p className="caption-5 mx-auto mt-4 max-w-lg leading-relaxed text-[#9B9B9B]">
+          <p className="caption-5 mx-auto mt-3 max-w-lg leading-relaxed text-[#9B9B9B] sm:mt-4">
             Follow one complaint through the whole workflow. Each handoff is visible to the people who need it.
           </p>
         </div>
@@ -160,23 +164,23 @@ export function Activity3D() {
         <div
           ref={stageRef}
           aria-hidden="true"
-          className="relative mt-5 h-[22rem] w-full max-w-5xl opacity-0 will-change-transform sm:mt-8 sm:h-[30rem]"
+          className="relative mt-4 min-h-[18rem] w-full max-w-5xl flex-1 opacity-0 will-change-transform sm:mt-6 sm:min-h-[24rem]"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div
             ref={ringARef}
-            className="absolute left-1/2 top-1/2 size-[20rem] rounded-full border border-white/10 sm:size-[30rem]"
+            className="absolute left-1/2 top-1/2 h-[78%] w-[78%] max-w-[34rem] rounded-full border border-white/10"
             style={{ transformStyle: "preserve-3d" }}
           />
           <div
             ref={ringBRef}
-            className="absolute left-1/2 top-1/2 size-[15rem] rounded-full border border-white/10 sm:size-[23rem]"
+            className="absolute left-1/2 top-1/2 h-[58%] w-[58%] max-w-[26rem] rounded-full border border-white/10"
             style={{ transformStyle: "preserve-3d" }}
           />
 
           <div
             ref={railRef}
-            className="absolute left-1/2 top-[12%] h-[76%] w-px -translate-x-1/2 bg-white/10"
+            className="absolute left-1/2 top-[6%] h-[88%] w-px -translate-x-1/2 bg-white/10"
           >
             <span
               ref={fillRef}
@@ -197,7 +201,7 @@ export function Activity3D() {
               ref={(el) => {
                 if (el) cardRefs.current[i] = el;
               }}
-              className="surface absolute left-1/2 top-1/2 w-[13rem] rounded-2xl p-3 text-left will-change-transform sm:w-[17rem] sm:p-4"
+              className="surface absolute left-1/2 top-1/2 w-[15rem] rounded-2xl p-4 text-left will-change-transform sm:w-[20rem] sm:p-5 lg:w-[22rem]"
               style={{ transformStyle: "preserve-3d" }}
             >
               <div className="flex items-center gap-2">
@@ -206,7 +210,7 @@ export function Activity3D() {
                 </span>
                 <span className="caption-4 text-white">{entry.status}</span>
               </div>
-              <p className="title-5 mt-3 text-white sm:mt-4">{entry.title}</p>
+              <p className="title-2 mt-3 text-white sm:mt-4">{entry.title}</p>
               <p className="caption-5 mt-2 line-clamp-2 leading-relaxed text-[#9B9B9B]">
                 {entry.body}
               </p>
@@ -216,7 +220,7 @@ export function Activity3D() {
           ))}
         </div>
 
-        <div className="relative z-10 mt-2 max-w-2xl">
+        <div className="relative z-10 mt-2 max-w-2xl shrink-0">
           <p className="caption-4 uppercase tracking-widest text-primary" ref={statusRef}>
             Reported
           </p>
@@ -228,7 +232,7 @@ export function Activity3D() {
           </p>
         </div>
 
-        <div className="relative z-10 mt-5 flex items-center gap-3 font-mono caption-5 uppercase text-[#9B9B9B]">
+        <div className="relative z-10 mt-4 flex shrink-0 items-center gap-3 font-mono caption-5 uppercase text-[#9B9B9B] sm:mt-5">
           <span className="flex gap-1.5" aria-hidden="true">
             {activity.map((entry, i) => (
               <span

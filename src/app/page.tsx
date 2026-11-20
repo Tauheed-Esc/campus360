@@ -18,7 +18,7 @@ export default function Home() {
   useEffect(() => startLandingScroll(reduced), [reduced]);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-black text-white">
+    <div className="min-h-screen bg-black text-white">
       <a
         href="#top"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-[#313131] focus:px-3 focus:py-2 focus:text-white"
