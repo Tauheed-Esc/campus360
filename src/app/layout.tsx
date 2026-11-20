@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppProvider } from "@/contexts/AppContext";
 import { Sonner } from "@/components/ui/sonner";
 import { KeyboardGuard } from "@/components/system/keyboard-guard";
+import { getSiteUrl } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,25 +16,45 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://campus360.example.edu"),
+  metadataBase: siteUrl,
+  applicationName: "Campus360",
   title: {
     default: "Campus360 — Smarter Campuses. Happier Communities.",
     template: "%s | Campus360",
   },
   description:
     "Campus360 connects students, maintenance teams, and campus administrators so reports move from first note to verified fix with every update visible.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     siteName: "Campus360",
+    url: "/",
     title: "Campus360 — Smarter Campuses. Happier Communities.",
     description:
       "Report campus issues, track repairs, and manage maintenance work in one shared workspace.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Campus360 — Smarter Campuses. Happier Communities.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Campus360",
     description: "One shared workspace for campus maintenance.",
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
