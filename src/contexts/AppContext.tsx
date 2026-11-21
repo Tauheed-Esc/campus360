@@ -11,6 +11,7 @@ import React, {
 import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
 import { isKitswEmail } from "@/lib/kitsw-email";
+import { createGuestWorkspace } from "@/lib/guest-demo-data";
 import type {
   AppState,
   Complaint,
@@ -64,6 +65,7 @@ interface AppContextValue extends AppState {
   deleteProfile: (id: string) => void;
   currentUser: Profile | null;
   authLoading: boolean;
+  isGuest: boolean;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -78,9 +80,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentRole, setCurrentRole] = useState<Role | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isGuest, setIsGuest] = useState(false);
 
   const updateCurrentRole = useCallback((role: Role | null) => {
     setCurrentRole(role);
+    setIsGuest(false);
     setAuthLoading(false);
   }, []);
 
@@ -97,21 +101,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (active) {
           setCurrentRole(null);
           setCurrentUserId(null);
+          setIsGuest(false);
           setAuthLoading(false);
         }
         return;
       }
 
       if (!isKitswEmail(user.email)) {
-        await supabase.auth.signOut();
-        setCurrentRole(null);
-        setCurrentUserId(null);
-        setAuthLoading(false);
-        if (window.location.pathname !== "/login") {
-          window.location.replace("/login?error=non_kitsw_email");
+        const guest = createGuestWorkspace({
+          id: user.id,
+          name: user.user_metadata?.full_name ?? user.user_metadata?.name,
+          email: user.email,
+          avatar: user.user_metadata?.avatar_url ?? user.user_metadata?.picture,
+          createdAt: user.created_at,
+        });
+
+        if (active) {
+          setProfiles([guest.profile]);
+          setComplaints(guest.complaints);
+          setTasks([]);
+          setNotifications(guest.notifications);
+          setCurrentUserId(guest.profile.id);
+          setCurrentRole("student");
+          setIsGuest(true);
+          setAuthLoading(false);
         }
         return;
       }
+
+      setIsGuest(false);
 
       const { error: ruleError } = await supabase.rpc("apply_email_role_rules");
       if (ruleError) console.error("Campus360 role rule sync failed:", ruleError.message);
@@ -432,6 +450,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteProfile,
     currentUser,
     authLoading,
+    isGuest,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

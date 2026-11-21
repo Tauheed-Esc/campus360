@@ -50,7 +50,7 @@ const STATUS_STEPS = [
 
 export default function StudentDashboard() {
   const router = useRouter();
-  const { currentUser, complaints } = useApp();
+  const { currentUser, complaints, isGuest } = useApp();
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("");
@@ -101,7 +101,9 @@ export default function StudentDashboard() {
             Welcome back, {currentUser?.name?.split(" ")[0] || "Student"}!
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Here's what's happening with your complaints at KITSW, Warangal.
+            {isGuest
+              ? "You are in a private guest demo with sample records only."
+              : "Here's what's happening with your complaints at KITSW, Warangal."}
           </p>
         </div>
         <Button

@@ -33,6 +33,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { timeAgo } from "@/lib/constants";
+import { supabase } from "@/integrations/supabase/client";
 import type { Notification } from "@/lib/types";
 
 const roleLabels: Record<string, string> = {
@@ -59,6 +60,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
     markAllNotificationsRead,
     setCurrentRole,
     setCurrentUserId,
+    isGuest,
   } = useApp();
   const [search, setSearch] = useState("");
 
@@ -76,7 +78,8 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
         .toUpperCase()
     : "U";
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     setCurrentRole(null);
     setCurrentUserId(null);
     router.push("/login");
@@ -101,8 +104,10 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
         </button>
 
         <div className="hidden items-center gap-2 text-sm md:flex">
-          <span className="caption-5 text-[#9B9B9B]">Campus</span>
-          <span className="title-5 text-white">KITSW, Warangal</span>
+          <span className="caption-5 text-[#9B9B9B]">Workspace</span>
+          <span className="title-5 text-white">
+            {isGuest ? "Guest demo" : "KITSW, Warangal"}
+          </span>
         </div>
 
         <form onSubmit={handleSearch} className="ml-auto max-w-md flex-1 md:ml-4">
@@ -192,7 +197,11 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
                 <span className="hidden flex-col items-start leading-tight sm:flex">
                   <span className="title-5 text-white">{currentUser?.name ?? "Guest"}</span>
                   <span className="caption-5 text-[#9B9B9B]">
-                    {currentRole ? roleLabels[currentRole] : "Not signed in"}
+                    {isGuest
+                      ? "Guest demo"
+                      : currentRole
+                        ? roleLabels[currentRole]
+                        : "Not signed in"}
                   </span>
                 </span>
                 <CaretDown size={16} className="hidden text-[#9B9B9B] sm:block" />

@@ -58,8 +58,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
 
     const messages: Record<string, string> = {
       oauth_callback: "Sign in was cancelled or rejected. Try again.",
-      oauth_session: "We could not load your campus profile. Try again.",
-      non_kitsw_email: "Use your official KITSW Google account ending with @kitsw.ac.in.",
+      oauth_session: "We could not load your workspace. Try again.",
     };
     setError(messages[queryError] ?? "Sign in failed. Try again.");
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -138,7 +137,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
             )}
           </h1>
           <p className="body-3 mt-6 max-w-xl text-[#9B9B9B]">
-            Report an issue, follow a repair, or manage campus maintenance from one shared workspace. Your role is detected from your verified KITSW email.
+            Official KITSW accounts open the campus workspace. Other Google accounts open a private guest demo with your own profile and no campus records.
           </p>
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
             <span className="inline-flex items-center gap-2">
@@ -159,8 +158,8 @@ export function AuthPanel({ mode }: { mode: Mode }) {
             </CardTitle>
             <CardDescription className="body-6 mt-2 text-[#9B9B9B]">
               {isSignup
-                ? "Use your official KITSW Google account. Your batch, department, serial number, profile, and role are created automatically."
-                : "Sign in with your KITSW Google account. Your batch, department, and role are detected automatically."}
+                ? "Use Google to continue. KITSW emails create a campus profile. Other emails create an isolated guest demo profile."
+                : "Use Google to continue. KITSW emails open the campus workspace. Other emails open a guest demo."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -188,8 +187,12 @@ export function AuthPanel({ mode }: { mode: Mode }) {
             </Button>
 
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
-              <p className="caption-5 leading-relaxed text-[#FFB84D]">
-                Only official @kitsw.ac.in Google accounts are accepted.
+              <p className="title-5 text-white">Two ways to continue</p>
+              <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">
+                <span className="text-white">@kitsw.ac.in</span> opens the campus workspace with role rules.
+              </p>
+              <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">
+                Any other Google email opens a private guest demo using your name and email, with no campus data.
               </p>
             </div>
 
