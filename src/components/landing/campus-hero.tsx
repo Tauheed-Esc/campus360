@@ -177,7 +177,7 @@ export function CampusHero() {
 
         {layer(
           "pins",
-          <div className="absolute inset-0">
+          <div className="absolute inset-0 hidden sm:block">
             <Pin top="38%" left="18%" label="Electrical" tone="violet" />
             <Pin top="52%" left="56%" label="Plumbing" tone="cyan" />
             <Pin top="30%" left="70%" label="IT Support" tone="green" />
@@ -186,27 +186,27 @@ export function CampusHero() {
 
         {layer(
           "panel",
-          <div className="absolute left-1/2 top-[14%] w-[min(88vw,42rem)] -translate-x-1/2">
+          <div className="absolute left-1/2 top-[13%] hidden w-[min(90vw,42rem)] -translate-x-1/2 sm:block">
             <div className="surface rounded-2xl p-2">
-              <div className="surface-raised rounded-lg p-5">
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+              <div className="surface-raised rounded-lg p-4 lg:p-5">
+                <div className="flex items-center justify-between border-b border-white/5 pb-3 lg:pb-4">
                   <div>
                     <p className="title-4">Live campus overview</p>
                     <p className="caption-5 mt-1 text-[#9B9B9B]">KITSW Main Campus · demonstration data</p>
                   </div>
                   <span className="caption-5 rounded-full bg-[#313131] px-3 py-1">Demo</span>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-2">
-                  <Metric label="Sample reports" value="10" />
+                <div className="mt-4 grid grid-cols-3 gap-2 lg:mt-5">
+                  <Metric label="Reports" value="10" />
                   <Metric label="Departments" value="06" />
                   <Metric label="Portals" value="03" />
                 </div>
-                <div className="mt-5 flex items-center gap-3 rounded-lg border border-white/5 bg-[#181818] p-3">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-[#313131]">
+                <div className="mt-4 flex items-center gap-3 rounded-lg border border-white/5 bg-[#181818] p-3 lg:mt-5">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#313131]">
                     <ClipboardText size={18} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="title-5 truncate">Flickering lights in Lecture Hall A302</p>
+                    <p className="caption-4 truncate">Flickering lights in Lecture Hall A302</p>
                     <p className="caption-5 mt-1 truncate text-[#9B9B9B]">Reported · Electrical · Academic Block A</p>
                   </div>
                   <CheckCircle size={18} className="text-primary" aria-hidden="true" />
@@ -216,9 +216,16 @@ export function CampusHero() {
           </div>
         )}
 
+        <div className="absolute inset-x-0 top-[14%] px-4 sm:hidden" aria-hidden="true">
+          <div className="surface mx-auto flex max-w-sm items-center justify-between rounded-full px-4 py-3">
+            <span className="caption-5 text-[#9B9B9B]">KITSW demo workspace</span>
+            <span className="caption-5 rounded-full bg-[#313131] px-2.5 py-1 text-white">Live</span>
+          </div>
+        </div>
+
         <div
           ref={titleRef}
-          className="pointer-events-none absolute inset-x-0 top-[54%] px-4 text-center sm:px-6"
+          className="pointer-events-none absolute inset-x-0 top-[44%] px-4 text-center sm:top-[54%] sm:px-6"
           style={{ opacity: 0 }}
         >
           <h1 className="heading-5 text-white text-balance md:heading-4 lg:heading-3">
@@ -231,7 +238,7 @@ export function CampusHero() {
 
         {layer(
           "foreground",
-          <div className="absolute inset-x-0 bottom-[4%] mx-auto grid max-w-5xl gap-2 px-4 sm:grid-cols-3 sm:px-6">
+          <div className="absolute inset-x-0 bottom-[16%] mx-auto grid max-w-5xl grid-cols-3 gap-2 px-3 sm:bottom-[4%] sm:px-6">
             <ForegroundCard
               icon={<ClipboardText size={18} aria-hidden="true" />}
               title="Report"
@@ -285,7 +292,7 @@ export function CampusHero() {
               </div>
             </div>
           </div>
-          <div className="absolute bottom-24 left-4 hidden items-center gap-2 caption-5 uppercase tracking-[0.2em] text-[#9B9B9B] sm:bottom-8 sm:left-1/2 sm:flex sm:-translate-x-1/2">
+          <div className="absolute bottom-6 left-4 flex items-center gap-2 caption-5 uppercase tracking-[0.2em] text-[#9B9B9B] sm:bottom-8 sm:left-1/2 sm:-translate-x-1/2">
             <span>Scroll</span>
             <ArrowDown size={16} className="animate-bounce text-primary motion-reduce:animate-none" aria-hidden="true" />
           </div>
@@ -295,7 +302,7 @@ export function CampusHero() {
         <div
           ref={hudRef}
           aria-hidden="true"
-          className="brackets pointer-events-none absolute inset-4 font-mono text-[0.625rem] tracking-[0.14em] text-[#9B9B9B] uppercase sm:inset-6"
+          className="brackets pointer-events-none absolute inset-4 hidden font-mono text-[0.625rem] tracking-[0.14em] text-[#9B9B9B] uppercase sm:inset-6 sm:block"
           style={{ opacity: 0 }}
         >
           <div className="absolute left-3 top-16 space-y-1 md:left-4 md:top-20">
@@ -359,13 +366,13 @@ function ForegroundCard({
   meta: string;
 }) {
   return (
-    <div className="surface flex items-center gap-3 rounded-xl p-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#313131] text-primary">
+    <div className="surface flex items-center gap-2 rounded-xl p-2 sm:gap-3 sm:p-3">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#313131] text-primary sm:size-9">
         {icon}
       </span>
       <span className="min-w-0">
-        <span className="title-4 block">{title}</span>
-        <span className="caption-5 mt-1 block truncate text-[#9B9B9B]">{meta}</span>
+        <span className="caption-4 block truncate sm:title-4">{title}</span>
+        <span className="caption-5 mt-1 hidden truncate text-[#9B9B9B] sm:block">{meta}</span>
       </span>
     </div>
   );
