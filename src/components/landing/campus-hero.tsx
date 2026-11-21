@@ -99,19 +99,31 @@ export function CampusHero() {
       set("grid", lerp(6, 0, settle) - exit * 26, 0.35 + settle * 0.25);
       set("campus", lerp(12, 0, settle) - exit * 34);
       const pinsIn = easeOutCubic(range(p, 0.08, 0.34));
+      const panelIn = easeOutCubic(range(p, 0.12, 0.42));
       set("pins", lerp(10, 0, pinsIn) - exit * 42, pinsIn);
-      set("panel", lerp(18, 0, easeOutCubic(range(p, 0.12, 0.42))) - exit * 54, easeOutCubic(range(p, 0.12, 0.42)));
+      set("panel", lerp(18, 0, panelIn) - exit * 54, panelIn);
       const cardsIn = easeOutCubic(range(p, 0.28, 0.58));
       set("foreground", lerp(32, 0, cardsIn) - exit * 68, cardsIn);
 
       const titleIn = easeOutCubic(range(p, 0.1, 0.26));
       const titleOut = range(p, 0.42, 0.55);
+      const titleVisible = titleIn * (1 - titleOut);
       const title = titleRef.current!;
-      title.style.opacity = String(titleIn * (1 - titleOut));
+      title.style.opacity = String(titleVisible);
       title.style.letterSpacing = `${lerp(0.12, 0.04, titleIn)}em`;
       title.style.transform = `translate3d(0, ${-p * 5}vh, 0)`;
 
-      hudRef.current!.style.opacity = String(range(p, 0.02, 0.1) * (1 - range(p, 0.62, 0.74)));
+      // Fade the location pins while the dashboard or title is readable.
+      layerRefs.current.pins!.style.opacity = String(
+        pinsIn * (1 - panelIn) * (1 - titleVisible)
+      );
+
+      hudRef.current!.style.opacity = String(
+        range(p, 0.02, 0.1) *
+          (1 - panelIn) *
+          (1 - titleVisible) *
+          (1 - range(p, 0.62, 0.74))
+      );
       const seconds = Math.floor(p * 5400);
       clockRef.current!.textContent = `T+ ${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
       progressRef.current!.textContent = `${Math.round(range(p, 0.04, 0.5) * 100)}%`;
@@ -216,10 +228,32 @@ export function CampusHero() {
           </div>
         )}
 
-        <div className="absolute inset-x-0 top-[14%] px-4 sm:hidden" aria-hidden="true">
-          <div className="surface mx-auto flex max-w-sm items-center justify-between rounded-full px-4 py-3">
-            <span className="caption-5 text-[#9B9B9B]">KITSW demo workspace</span>
-            <span className="caption-5 rounded-full bg-[#313131] px-2.5 py-1 text-white">Live</span>
+        <div className="absolute inset-x-0 top-[13%] px-4 sm:hidden" aria-hidden="true">
+          <div className="surface mx-auto max-w-sm rounded-2xl p-2">
+            <div className="surface-raised rounded-xl p-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="caption-4 text-white">Live campus overview</p>
+                  <p className="caption-5 mt-1 text-[#9B9B9B]">KITSW · demonstration data</p>
+                </div>
+                <span className="caption-5 rounded-full bg-[#313131] px-2.5 py-1 text-white">Live</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <MobileMetric label="Reports" value="10" />
+                <MobileMetric label="Depts" value="06" />
+                <MobileMetric label="Portals" value="03" />
+              </div>
+              <div className="mt-3 flex items-center gap-2 border-t border-white/5 pt-3">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-[#313131]">
+                  <ClipboardText size={14} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="caption-5 truncate text-white">Flickering lights in Lecture Hall A302</p>
+                  <p className="caption-5 mt-0.5 truncate text-[#9B9B9B]">Reported · Electrical</p>
+                </div>
+                <CheckCircle size={14} className="text-primary" aria-hidden="true" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -328,6 +362,15 @@ function Metric({ label, value }: { label: string; value: string }) {
     <div className="surface rounded-lg p-3">
       <p className="caption-5 text-[#9B9B9B]">{label}</p>
       <p className="title-1 mt-1">{value}</p>
+    </div>
+  );
+}
+
+function MobileMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="surface rounded-lg px-2 py-2 text-center">
+      <p className="caption-5 text-[#9B9B9B]">{label}</p>
+      <p className="title-4 mt-1 text-white">{value}</p>
     </div>
   );
 }
