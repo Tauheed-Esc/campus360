@@ -59,6 +59,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
     const messages: Record<string, string> = {
       oauth_callback: "Sign in was cancelled or rejected. Try again.",
       oauth_session: "We could not load your campus profile. Try again.",
+      non_kitsw_email: "Use your official KITSW Google account ending with @kitsw.ac.in.",
     };
     setError(messages[queryError] ?? "Sign in failed. Try again.");
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -158,8 +159,8 @@ export function AuthPanel({ mode }: { mode: Mode }) {
             </CardTitle>
             <CardDescription className="body-6 mt-2 text-[#9B9B9B]">
               {isSignup
-                ? "Use your official KITSW Google account. Your profile and role are created automatically."
-                : "Sign in with your KITSW Google account. Your role is assigned automatically."}
+                ? "Use your official KITSW Google account. Your batch, department, serial number, profile, and role are created automatically."
+                : "Sign in with your KITSW Google account. Your batch, department, and role are detected automatically."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -190,6 +191,12 @@ export function AuthPanel({ mode }: { mode: Mode }) {
               <p className="title-5 text-white">No password needed</p>
               <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">
                 Campus360 uses your verified Google identity. There is no separate Campus360 password to create or reset.
+              </p>
+              <p className="caption-5 mt-3 border-t border-white/5 pt-3 leading-relaxed text-[#9B9B9B]">
+                Student example: <span className="text-white">b24ec105@kitw.ac.in</span> means 2024 batch, EC department, serial 105.
+              </p>
+              <p className="caption-5 mt-2 leading-relaxed text-[#FFB84D]">
+                Only official @kitsw.ac.in Google accounts are accepted.
               </p>
             </div>
 

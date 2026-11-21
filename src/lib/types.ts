@@ -30,6 +30,9 @@ export interface Profile {
   avatar?: string;
   department?: string;
   departmentCode?: string;
+  academicDepartment?: string;
+  batchYear?: number;
+  studentSerial?: string;
   campus: string;
   phone?: string;
   onboarded?: boolean;

@@ -10,6 +10,7 @@ import React, {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
+import { isKitswEmail } from "@/lib/kitsw-email";
 import type {
   AppState,
   Complaint,
@@ -101,12 +102,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      if (!isKitswEmail(user.email)) {
+        await supabase.auth.signOut();
+        setCurrentRole(null);
+        setCurrentUserId(null);
+        setAuthLoading(false);
+        if (window.location.pathname !== "/login") {
+          window.location.replace("/login?error=non_kitsw_email");
+        }
+        return;
+      }
+
       const { error: ruleError } = await supabase.rpc("apply_email_role_rules");
       if (ruleError) console.error("Campus360 role rule sync failed:", ruleError.message);
 
       const { data: storedProfile } = await supabase
         .from("profiles")
-        .select("name, role, campus, phone, department, department_code, onboarded")
+        .select("name, role, campus, phone, department, department_code, academic_department, batch_year, student_serial, onboarded")
         .eq("id", user.id)
         .maybeSingle();
 

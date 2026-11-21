@@ -10,6 +10,9 @@ export function profileFromAuthUser(
     phone?: string | null;
     department?: string | null;
     department_code?: string | null;
+    academic_department?: string | null;
+    batch_year?: number | null;
+    student_serial?: string | null;
     onboarded?: boolean | null;
   } | null
 ): Profile {
@@ -28,6 +31,9 @@ export function profileFromAuthUser(
     phone: storedProfile?.phone || user.phone || undefined,
     department: storedProfile?.department || undefined,
     departmentCode: storedProfile?.department_code || undefined,
+    academicDepartment: storedProfile?.academic_department || undefined,
+    batchYear: storedProfile?.batch_year ?? undefined,
+    studentSerial: storedProfile?.student_serial || undefined,
     onboarded: storedProfile?.onboarded ?? false,
     avatar: user.user_metadata?.avatar_url || user.user_metadata?.picture || undefined,
     createdAt: user.created_at,
