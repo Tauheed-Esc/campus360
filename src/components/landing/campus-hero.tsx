@@ -285,7 +285,7 @@ export function CampusHero() {
               </div>
             </div>
           </div>
-          <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2 caption-5 uppercase tracking-[0.2em] text-[#9B9B9B]">
+          <div className="absolute bottom-24 left-4 hidden items-center gap-2 caption-5 uppercase tracking-[0.2em] text-[#9B9B9B] sm:bottom-8 sm:left-1/2 sm:flex sm:-translate-x-1/2">
             <span>Scroll</span>
             <ArrowDown size={16} className="animate-bounce text-primary motion-reduce:animate-none" aria-hidden="true" />
           </div>

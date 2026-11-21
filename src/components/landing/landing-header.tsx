@@ -41,8 +41,11 @@ export function LandingHeader() {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="flat-button button-sm hidden rounded-lg px-3 py-2 sm:inline-flex">
+          <Link href="/login" className="caption-4 hidden text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base focus-ring rounded lg:inline-flex">
             Sign in
+          </Link>
+          <Link href="/signup" className="flat-button button-sm inline-flex rounded-lg px-3 py-2">
+            Sign up
           </Link>
           <button
             type="button"
