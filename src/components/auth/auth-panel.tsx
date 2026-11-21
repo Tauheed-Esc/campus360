@@ -188,14 +188,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
             </Button>
 
             <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
-              <p className="title-5 text-white">No password needed</p>
-              <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">
-                Campus360 uses your verified Google identity. There is no separate Campus360 password to create or reset.
-              </p>
-              <p className="caption-5 mt-3 border-t border-white/5 pt-3 leading-relaxed text-[#9B9B9B]">
-                Student example: <span className="text-white">b24ec105@kitw.ac.in</span> means 2024 batch, EC department, serial 105.
-              </p>
-              <p className="caption-5 mt-2 leading-relaxed text-[#FFB84D]">
+              <p className="caption-5 leading-relaxed text-[#FFB84D]">
                 Only official @kitsw.ac.in Google accounts are accepted.
               </p>
             </div>
