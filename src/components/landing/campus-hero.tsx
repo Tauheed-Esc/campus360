@@ -5,7 +5,7 @@ import { ArrowDown, CheckCircle, ClipboardText, Wrench } from "@phosphor-icons/r
 import { onFrame } from "@/lib/landing-scroll";
 import { easeOutCubic, lerp, pinProgress, range, smoothstep } from "@/lib/landing-math";
 
-const STAGE_VH = 360;
+const STAGE_VH = 260;
 
 type Layer = "grid" | "campus" | "pins" | "panel" | "foreground";
 
@@ -94,7 +94,7 @@ export function CampusHero() {
       lensRef.current!.textContent = veil > 0.02 ? `DUST ${Math.round(veil * 100)}%` : "VIEW CLEAR";
 
       const settle = easeOutCubic(range(p, 0.04, 0.5));
-      const exit = smoothstep(range(p, 0.72, 1));
+      const exit = smoothstep(range(p, 0.8, 0.98));
 
       set("grid", lerp(6, 0, settle) - exit * 26, 0.35 + settle * 0.25);
       set("campus", lerp(12, 0, settle) - exit * 34);

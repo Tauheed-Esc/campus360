@@ -148,7 +148,7 @@ export function Activity3D() {
       style={{ height: `${SECTION_VH}vh` }}
     >
       <div
-        className="sticky top-0 flex flex-col items-center overflow-hidden px-4 py-10 text-center sm:px-6 sm:py-12"
+        className="sticky top-0 flex flex-col items-center overflow-hidden px-4 pb-24 pt-6 text-center sm:px-6 sm:pb-20 sm:pt-8"
         style={{ position: "sticky", top: 0, height: "100vh" }}
       >
         <div className="relative z-10 max-w-2xl shrink-0">
@@ -164,7 +164,7 @@ export function Activity3D() {
         <div
           ref={stageRef}
           aria-hidden="true"
-          className="relative mt-4 min-h-[18rem] w-full max-w-5xl flex-1 opacity-0 will-change-transform sm:mt-6 sm:min-h-[24rem]"
+          className="relative mt-3 min-h-[16rem] w-full max-w-5xl flex-1 opacity-0 will-change-transform sm:mt-4 sm:min-h-[22rem]"
           style={{ transformStyle: "preserve-3d" }}
         >
           <div
