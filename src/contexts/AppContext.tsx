@@ -155,10 +155,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       setIsGuest(false);
 
-      const { error: ruleError } = await supabase.rpc("apply_email_role_rules");
-      const roleSyncOk = !ruleError;
-      if (ruleError) console.error("Campus360 role rule sync failed:", ruleError.message);
-
+      // Roles are synced server-side by the auth trigger; the client only reads the stored role.
       const { data: storedProfile } = await supabase
         .from("profiles")
         .select("name, roll_number, avatar_url, phone_country_code, role, campus, phone, department, department_code, academic_department, batch_year, student_serial, onboarded")
@@ -182,11 +179,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const profile = profileFromAuthUser(user, storedProfile);
-      if (isAdminEmail && roleSyncOk) {
-        profile.role = "admin";
-      }
 
-      if (!storedProfile && !(isAdminEmail && roleSyncOk)) {
+      if (!storedProfile) {
         const { error } = await supabase.from("profiles").insert({
           id: user.id,
           name: profile.name,
