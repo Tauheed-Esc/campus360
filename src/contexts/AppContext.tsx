@@ -454,8 +454,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [persistGuestWorkspace]);
 
   useEffect(() => {
+    if (authLoading || !currentUser) return;
     document.documentElement.classList.toggle("dark", preferences.theme === "dark");
-  }, [preferences.theme]);
+    try {
+      window.localStorage.setItem("campus360:theme", preferences.theme);
+    } catch {
+      // Theme still applies for this session if storage is unavailable.
+    }
+  }, [authLoading, currentUser, preferences.theme]);
 
   const updateProfile = useCallback(
     async (id: string, profile: Partial<Profile>) => {

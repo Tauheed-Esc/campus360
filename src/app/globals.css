@@ -38,6 +38,11 @@
     --sidebar-border: 220 18% 84%;
     --sidebar-ring: 258 92% 67%;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --light-ink: 222 47% 11%;
+    --light-muted: 220 14% 34%;
+    --light-line: 220 16% 82%;
+    --light-surface: 220 24% 98%;
+    --light-surface-2: 220 22% 95%;
   }
 
   .dark {
@@ -250,6 +255,261 @@
   html:not(.dark) textarea::placeholder {
     color: rgba(17, 24, 39, 0.45);
   }
+}
+
+/* Light-mode polish. Every rule is scoped to html:not(.dark) so dark mode stays untouched. */
+html:not(.dark) {
+  color-scheme: light;
+}
+
+html:not(.dark) body,
+html:not(.dark) .surface,
+html:not(.dark) .glass-card,
+html:not(.dark) header,
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) [role="combobox"] {
+  transition: background-color 220ms var(--ease), border-color 220ms var(--ease),
+    color 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+/* Solid dark surfaces become light surfaces. */
+html:not(.dark) [class~="bg-black"] {
+  background-color: hsl(var(--background));
+}
+html:not(.dark) [class~="bg-black/90"] {
+  background-color: rgba(248, 250, 253, 0.92);
+}
+html:not(.dark) [class~="bg-[#131209]"] {
+  background-color: rgba(238, 241, 246, 0.94);
+}
+html:not(.dark) [class~="bg-[#080B16]"],
+html:not(.dark) [class~="bg-[#11182B]"],
+html:not(.dark) [class~="bg-[#11182B]/80"],
+html:not(.dark) [class~="bg-[#1F1F1F]"] {
+  background-color: hsl(var(--light-surface));
+}
+html:not(.dark) [class~="bg-[#181818]"],
+html:not(.dark) [class~="bg-[#272727]"],
+html:not(.dark) [class~="bg-[#313131]"] {
+  background-color: hsl(var(--light-surface-2));
+}
+html:not(.dark) [class*="hover:bg-[#272727]"]:hover {
+  background-color: #dde3ed;
+}
+html:not(.dark) [class*="focus:bg-[#313131]"]:focus {
+  background-color: #dde3ed;
+}
+
+/* Translucent white surfaces become subtle ink tints. */
+html:not(.dark) [class~="bg-white/[0.02]"],
+html:not(.dark) [class~="bg-white/[0.03]"] {
+  background-color: rgba(17, 24, 39, 0.035);
+}
+html:not(.dark) [class~="bg-white/[0.04]"],
+html:not(.dark) [class~="bg-white/[0.05]"] {
+  background-color: rgba(17, 24, 39, 0.055);
+}
+html:not(.dark) [class~="bg-white/[0.06]"],
+html:not(.dark) [class~="bg-white/[0.08]"] {
+  background-color: rgba(17, 24, 39, 0.075);
+}
+html:not(.dark) [class~="bg-white/5"],
+html:not(.dark) [class~="bg-white/10"],
+html:not(.dark) [class~="bg-white/15"] {
+  background-color: rgba(17, 24, 39, 0.11);
+}
+html:not(.dark) input[class~="bg-white/[0.03]"],
+html:not(.dark) textarea[class~="bg-white/[0.03]"],
+html:not(.dark) [role="combobox"][class~="bg-white/[0.03]"] {
+  background-color: rgba(235, 239, 246, 0.95);
+}
+html:not(.dark) [class*="hover:bg-white/[0.02]"]:hover {
+  background-color: rgba(17, 24, 39, 0.05);
+}
+html:not(.dark) [class*="hover:bg-white/[0.05]"]:hover {
+  background-color: rgba(17, 24, 39, 0.07);
+}
+html:not(.dark) [class*="hover:bg-white/[0.06]"]:hover,
+html:not(.dark) [class*="hover:bg-white/[0.12]"]:hover {
+  background-color: rgba(17, 24, 39, 0.09);
+}
+html:not(.dark) [class*="focus:bg-white/[0.06]"]:focus,
+html:not(.dark) [class*="data-[state=open]:bg-white/[0.06]"],
+html:not(.dark) [class*="data-[state=active]:bg-white/[0.06]"],
+html:not(.dark) [class*="data-[state=checked]:bg-white/[0.06]"] {
+  background-color: rgba(17, 24, 39, 0.075);
+}
+html:not(.dark) [class*="data-[state=selected]:bg-white/[0.04]"] {
+  background-color: rgba(17, 24, 39, 0.06);
+}
+html:not(.dark) [class*="data-[state=unchecked]:bg-white/[0.06]"] {
+  background-color: #cbd5e1;
+}
+
+/* White borders become readable light borders. */
+html:not(.dark) [class~="border-white/5"],
+html:not(.dark) [class~="border-white/[0.06]"] {
+  border-color: rgba(24, 35, 56, 0.1);
+}
+html:not(.dark) [class~="border-white/10"],
+html:not(.dark) [class~="border-white/15"] {
+  border-color: rgba(24, 35, 56, 0.14);
+}
+html:not(.dark) [class~="border-white/20"] {
+  border-color: rgba(24, 35, 56, 0.18);
+}
+html:not(.dark) [class*="hover:border-white/10"]:hover,
+html:not(.dark) [class*="hover:border-white/20"]:hover {
+  border-color: rgba(24, 35, 56, 0.2);
+}
+
+/* Text that was written for dark mode becomes readable in light mode. */
+html:not(.dark) [class~="text-white"] {
+  color: hsl(var(--light-ink));
+}
+html:not(.dark) [class*="text-white/"] {
+  color: hsl(var(--foreground) / 0.12);
+}
+html:not(.dark) [class*="hover:text-white"]:hover,
+html:not(.dark) [class*="focus:text-white"]:focus {
+  color: hsl(var(--light-ink));
+}
+html:not(.dark) [class~="bg-primary"] [class~="text-white"],
+html:not(.dark) [class~="bg-primary"][class~="text-white"],
+html:not(.dark) [class~="bg-[#FF647C]"] [class~="text-white"],
+html:not(.dark) [class~="bg-[#FF647C]"][class~="text-white"] {
+  color: #fff;
+}
+
+html:not(.dark) [class~="text-muted-foreground/30"] {
+  color: hsl(var(--muted-foreground) / 0.6);
+}
+html:not(.dark) [class~="text-muted-foreground/40"] {
+  color: hsl(var(--muted-foreground) / 0.68);
+}
+html:not(.dark) [class~="text-muted-foreground/50"] {
+  color: hsl(var(--muted-foreground) / 0.74);
+}
+html:not(.dark) [class~="text-muted-foreground/60"] {
+  color: hsl(var(--muted-foreground) / 0.8);
+}
+html:not(.dark) [class~="text-muted-foreground/70"] {
+  color: hsl(var(--muted-foreground) / 0.86);
+}
+html:not(.dark) [class~="text-muted-foreground/80"] {
+  color: hsl(var(--muted-foreground) / 0.9);
+}
+html:not(.dark) [class~="text-muted-foreground/90"] {
+  color: hsl(var(--muted-foreground) / 0.95);
+}
+html:not(.dark) [class~="text-foreground/80"],
+html:not(.dark) [class~="text-foreground/90"] {
+  color: hsl(var(--foreground));
+}
+
+html:not(.dark) [class*="text-[#9B9B9B]"],
+html:not(.dark) [class~="text-[#C5CBE0]"] {
+  color: #475569;
+}
+html:not(.dark) [class~="text-[#929BB5]"] {
+  color: #64748b;
+}
+html:not(.dark) [class~="text-primary"],
+html:not(.dark) [class*="text-primary/"],
+html:not(.dark) [class*="hover:text-primary"]:hover {
+  color: #5b45d6;
+}
+html:not(.dark) [class*="text-[#7865FF]"] {
+  color: #5b45d6;
+}
+html:not(.dark) [class*="text-[#00D4FF]"] {
+  color: #0e7490;
+}
+html:not(.dark) [class*="text-[#FFB84D]"] {
+  color: #b45309;
+}
+html:not(.dark) [class*="text-[#22C98B]"] {
+  color: #047857;
+}
+html:not(.dark) [class*="text-[#FF647C]"] {
+  color: #d12446;
+}
+
+/* Status/priority badges set accent colors inline; make those readable on light. */
+html:not(.dark) [style*="rgb(120, 101, 255)"],
+html:not(.dark) [style*="#7865FF"] {
+  color: #5b45d6 !important;
+}
+html:not(.dark) [style*="rgb(0, 212, 255)"],
+html:not(.dark) [style*="#00D4FF"] {
+  color: #0e7490 !important;
+}
+html:not(.dark) [style*="rgb(170, 92, 219)"],
+html:not(.dark) [style*="#AA5CDB"] {
+  color: #8b3fba !important;
+}
+html:not(.dark) [style*="rgb(255, 184, 77)"],
+html:not(.dark) [style*="#FFB84D"] {
+  color: #b45309 !important;
+}
+html:not(.dark) [style*="rgb(34, 201, 139)"],
+html:not(.dark) [style*="#22C98B"] {
+  color: #047857 !important;
+}
+html:not(.dark) [style*="rgb(146, 155, 181)"],
+html:not(.dark) [style*="#929BB5"] {
+  color: #64748b !important;
+}
+html:not(.dark) [style*="rgb(255, 100, 124)"],
+html:not(.dark) [style*="#FF647C"] {
+  color: #d12446 !important;
+}
+
+html:not(.dark) input::placeholder,
+html:not(.dark) textarea::placeholder {
+  color: #64748b !important;
+}
+
+html:not(.dark) [class*="ring-offset-black"] {
+  --tw-ring-offset-color: #eef1f6;
+}
+
+/* Sonner keeps an inline dark style, so it needs a light-only override. */
+html:not(.dark) [data-sonner-toast] {
+  background: #f8fafc !important;
+  color: #111827 !important;
+  border-color: rgba(24, 35, 56, 0.12) !important;
+  box-shadow: 0 18px 45px -30px rgba(24, 35, 56, 0.55) !important;
+}
+html:not(.dark) [data-sonner-toast] [data-description] {
+  color: #475569 !important;
+}
+html:not(.dark) [data-sonner-toast] button {
+  background: #e7ebf2 !important;
+  color: #5b45d6 !important;
+  border-color: rgba(24, 35, 56, 0.12) !important;
+}
+
+/* Decorative SVG artwork in the landing pages. */
+html:not(.dark) [fill="#181818"] {
+  fill: #dfe5ef;
+}
+html:not(.dark) [fill="#272727"] {
+  fill: #cbd5e1;
+}
+html:not(.dark) [fill="#313131"] {
+  fill: #94a3b8;
+}
+html:not(.dark) [fill="#9B9B9B"] {
+  fill: #64748b;
+}
+html:not(.dark) [stroke="#313131"] {
+  stroke: #cbd5e1;
+}
+
+html:not(.dark) .tagline-word:not(.is-visible) {
+  color: hsl(var(--foreground) / 0.4);
 }
 
 @keyframes menu-in {
