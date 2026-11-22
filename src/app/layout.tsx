@@ -6,6 +6,10 @@ import { AppProvider } from "@/contexts/AppContext";
 import { Sonner } from "@/components/ui/sonner";
 import { KeyboardGuard } from "@/components/system/keyboard-guard";
 import { getSiteUrl } from "@/lib/site";
+import {
+  SUPABASE_AUTH_STORAGE_KEY,
+  THEME_STORAGE_PREFIX,
+} from "@/lib/theme-storage";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,6 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = getSiteUrl();
+
+const themeInitScript = `try{var raw=localStorage.getItem('${SUPABASE_AUTH_STORAGE_KEY}');var session=raw?JSON.parse(raw):null;var id=session&&session.user&&session.user.id;var theme=id?localStorage.getItem('${THEME_STORAGE_PREFIX}'+id):null;if(theme==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}`;
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -70,7 +76,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Script id="campus360-theme-init" strategy="beforeInteractive">
-          {`try{var t=localStorage.getItem('campus360:theme');if(t==='light'){document.documentElement.classList.remove('dark')}else if(t==='dark'){document.documentElement.classList.add('dark')}}catch(e){}`}
+          {themeInitScript}
         </Script>
         <AppProvider>
           <KeyboardGuard />

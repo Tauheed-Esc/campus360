@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
 import { isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
+import { readCachedTheme, writeCachedTheme } from "@/lib/theme-storage";
 import {
   DEFAULT_PREFERENCES,
   loadGuestWorkspace,
@@ -454,13 +455,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [persistGuestWorkspace]);
 
   useEffect(() => {
-    if (authLoading || !currentUser) return;
-    document.documentElement.classList.toggle("dark", preferences.theme === "dark");
-    try {
-      window.localStorage.setItem("campus360:theme", preferences.theme);
-    } catch {
-      // Theme still applies for this session if storage is unavailable.
+    if (authLoading) return;
+
+    if (!currentUser) {
+      document.documentElement.classList.toggle("dark", true);
+      return;
     }
+
+    const isLocalDemo = /^(student|staff|admin|guest)-/.test(currentUser.id);
+    const cachedTheme = isLocalDemo ? readCachedTheme(currentUser.id) : null;
+    const theme = isLocalDemo ? (cachedTheme ?? "dark") : preferences.theme;
+
+    if (theme !== preferences.theme) {
+      setPreferences((previous) => ({ ...previous, theme }));
+      return;
+    }
+
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    writeCachedTheme(currentUser.id, theme);
   }, [authLoading, currentUser, preferences.theme]);
 
   const updateProfile = useCallback(

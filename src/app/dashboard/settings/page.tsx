@@ -366,7 +366,7 @@ export default function SettingsPage() {
               <Separator />
               <PreferenceRow
                 title="Light mode"
-                description="Turn on light appearance"
+                description="Turn on light appearance. Saved for this account."
                 checked={preferences.theme === "light"}
                 onChange={handleTheme}
               />
