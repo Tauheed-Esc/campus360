@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 220 30% 97%;
+    --background: 220 22% 94%;
     --foreground: 226 35% 10%;
-    --card: 0 0% 100%;
+    --card: 220 20% 97%;
     --card-foreground: 226 35% 10%;
-    --popover: 0 0% 100%;
+    --popover: 220 20% 98%;
     --popover-foreground: 226 35% 10%;
     --primary: 258 92% 67%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 20% 92%;
+    --secondary: 220 16% 89%;
     --secondary-foreground: 226 35% 12%;
-    --muted: 220 20% 92%;
+    --muted: 220 16% 90%;
     --muted-foreground: 226 12% 43%;
-    --accent: 220 20% 90%;
+    --accent: 220 16% 87%;
     --accent-foreground: 226 35% 10%;
     --destructive: 348 89% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 18% 84%;
-    --input: 220 18% 84%;
+    --border: 220 14% 79%;
+    --input: 220 14% 79%;
     --ring: 258 92% 67%;
     --chart-1: 258 92% 67%;
     --chart-2: 187 100% 50%;
@@ -29,7 +29,7 @@
     --chart-4: 160 84% 39%;
     --chart-5: 348 89% 61%;
     --radius: 1rem;
-    --sidebar-background: 220 25% 95%;
+    --sidebar-background: 220 22% 92%;
     --sidebar-foreground: 226 35% 10%;
     --sidebar-primary: 258 92% 67%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -91,6 +91,16 @@
     background-color: hsl(var(--background));
     background-image: none;
   }
+
+  html:not(.dark) body {
+    background-color: #eef1f6;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(24, 35, 56, 0.07) 1px, transparent 0),
+      radial-gradient(circle at 85% 12%, rgba(120, 101, 255, 0.055), transparent 26rem),
+      radial-gradient(circle at 12% 82%, rgba(0, 212, 255, 0.035), transparent 24rem);
+    background-size: 20px 20px, auto, auto;
+    background-attachment: fixed;
+  }
   h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
   }
@@ -147,6 +157,22 @@
   .surface-sunken {
     @apply border border-border bg-secondary;
   }
+
+  html:not(.dark) .surface {
+    background-color: rgba(248, 250, 253, 0.92);
+    border-color: rgba(24, 35, 56, 0.1);
+    box-shadow: 0 18px 45px -34px rgba(24, 35, 56, 0.55);
+  }
+
+  html:not(.dark) .surface-raised {
+    background-color: rgba(238, 241, 246, 0.94);
+    border-color: rgba(24, 35, 56, 0.1);
+  }
+
+  html:not(.dark) .surface-sunken {
+    background-color: rgba(228, 233, 242, 0.92);
+    border-color: rgba(24, 35, 56, 0.1);
+  }
   .glass-card {
     @apply surface;
   }
@@ -172,6 +198,16 @@
   }
   .flat-button:active {
     transform: scale(0.98);
+  }
+
+  html:not(.dark) .flat-button {
+    background-color: #e7ebf2;
+    border-color: rgba(24, 35, 56, 0.12);
+    color: #111827;
+  }
+
+  html:not(.dark) .flat-button:hover {
+    background-color: #dde3ed;
   }
   .hero-gradient-text {
     background: linear-gradient(90deg, hsl(var(--foreground)) 0%, hsl(var(--muted-foreground)) 100%);
@@ -200,6 +236,19 @@
   }
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  html:not(.dark) input,
+  html:not(.dark) textarea,
+  html:not(.dark) [role="combobox"] {
+    background-color: rgba(235, 239, 246, 0.95);
+    border-color: rgba(24, 35, 56, 0.12);
+    color: #111827;
+  }
+
+  html:not(.dark) input::placeholder,
+  html:not(.dark) textarea::placeholder {
+    color: rgba(17, 24, 39, 0.45);
   }
 }
 
