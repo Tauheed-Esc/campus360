@@ -14,6 +14,14 @@ import { isAdminAllowlistEmail, isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
 import { readCachedTheme, writeCachedTheme } from "@/lib/theme-storage";
 import {
+  deleteDepartmentRecord,
+  loadRealWorkspace,
+  persistComplaint,
+  persistDepartment,
+  persistNotification,
+  persistTask,
+} from "@/lib/real-data";
+import {
   DEFAULT_PREFERENCES,
   loadGuestWorkspace,
   saveGuestWorkspace,
@@ -80,6 +88,10 @@ interface AppContextValue extends AppState {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function isLocalAccountId(id: string | null | undefined) {
+  return Boolean(id && /^(student|staff|admin|guest)-/.test(id));
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[]>(demoProfiles);
   const [departments, setDepartments] = useState<Department[]>(demoDepartments);
@@ -104,6 +116,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const currentUser = useMemo(
     () => profiles.find((p) => p.id === currentUserId) ?? null,
     [profiles, currentUserId]
+  );
+
+  const runPersist = useCallback(
+    (operation: () => Promise<void>) => {
+      if (isGuest || isLocalAccountId(currentUserId)) return;
+      void operation().catch(() => undefined);
+    },
+    [currentUserId, isGuest]
   );
 
   useEffect(() => {
@@ -189,8 +209,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (error) console.error("Campus360 profile setup failed:", error.message);
       }
 
+      let workspaceProfiles: Profile[] = [profile];
+      try {
+        const workspace = await loadRealWorkspace();
+        workspaceProfiles = workspace.profiles.some((item) => item.id === profile.id)
+          ? workspace.profiles.map((item) =>
+              item.id === profile.id
+                ? { ...item, email: user.email ?? item.email, avatar: item.avatar || profile.avatar }
+                : item
+            )
+          : [profile, ...workspace.profiles];
+
+        if (active) {
+          setComplaints(workspace.complaints);
+          setTasks(workspace.tasks);
+          setNotifications(workspace.notifications);
+          setDepartments(workspace.departments);
+        }
+      } catch {
+        if (active) {
+          setComplaints([]);
+          setTasks([]);
+          setNotifications([]);
+          setDepartments([]);
+        }
+      }
+
       if (active) {
-        setProfiles((prev) => [profile, ...prev.filter((item) => item.id !== profile.id)]);
+        setProfiles(workspaceProfiles);
         setCurrentUserId(profile.id);
         setCurrentRole(profile.role);
         setAuthLoading(false);
@@ -225,9 +271,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const inProgressComplaints = complaints.filter(
       (c) => c.status === "In Progress"
     ).length;
-    const resolvedComplaints = complaints.filter(
+    const resolvedList = complaints.filter(
       (c) => c.status === "Resolved" || c.status === "Closed"
-    ).length;
+    );
+    const resolvedComplaints = resolvedList.length;
+
+    const avgResolutionHours = resolvedList.length
+      ? Math.round(
+          resolvedList.reduce((sum, complaint) => {
+            const created = new Date(complaint.createdAt).getTime();
+            const updated = new Date(complaint.updatedAt).getTime();
+            return sum + Math.max(0, updated - created) / (1000 * 60 * 60);
+          }, 0) / resolvedList.length
+        )
+      : 0;
+    const avgResolutionTime = resolvedList.length
+      ? `${(avgResolutionHours / 24).toFixed(1)} days`
+      : "0 days";
+
+    const monthlyMap = new Map<string, { month: string; complaints: number; resolved: number }>();
+    complaints.forEach((complaint) => {
+      const label = new Date(complaint.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      });
+      const entry = monthlyMap.get(label) ?? { month: label, complaints: 0, resolved: 0 };
+      entry.complaints += 1;
+      if (complaint.status === "Resolved" || complaint.status === "Closed") {
+        entry.resolved += 1;
+      }
+      monthlyMap.set(label, entry);
+    });
+    const monthlyTrend = Array.from(monthlyMap.values()).sort(
+      (a, b) => new Date(a.month).getTime() - new Date(b.month).getTime()
+    );
 
     const complaintsByCategory = departments.map((dept) => ({
       category: dept.name as Complaint["category"],
@@ -266,17 +343,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pendingComplaints,
       inProgressComplaints,
       resolvedComplaints,
-      avgResolutionTime: "3.2 days",
+      avgResolutionTime,
       complaintsByCategory,
       complaintsByStatus,
       complaintsByPriority,
       complaintsByBuilding,
-      monthlyTrend: [
-        { month: "Nov 2024", complaints: 15, resolved: 12 },
-        { month: "Dec 2024", complaints: 35, resolved: 22 },
-        { month: "Jan 2025", complaints: 12, resolved: 10 },
-        { month: "Feb 2025", complaints: 18, resolved: 15 },
-      ],
+      monthlyTrend,
       departmentPerformance: departments.map((d) => ({
         department: d.name,
         completed: d.completedTasks,
@@ -286,9 +358,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [complaints, departments]);
 
-  const addComplaint = useCallback((complaint: Complaint) => {
-    setComplaints((prev) => [...prev, complaint]);
-  }, []);
+  const addComplaint = useCallback(
+    (complaint: Complaint) => {
+      setComplaints((prev) => [...prev, complaint]);
+      runPersist(() => persistComplaint(complaint));
+    },
+    [runPersist]
+  );
 
   const updateComplaintStatus = useCallback(
     (
@@ -298,31 +374,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       author?: string,
       authorRole?: Role
     ) => {
-      setComplaints((prev) =>
-        prev.map((c) => {
-          if (c.id === id) {
-            const update = {
-              id: `update-${Date.now()}`,
-              complaintId: id,
-              status,
-              note: note || `Status changed to ${status}`,
-              createdAt: new Date().toISOString(),
-              author: author || "System",
-              authorRole: authorRole || "admin",
-            };
-            return {
-              ...c,
-              status,
-              updatedAt: new Date().toISOString(),
-              timeline: [...c.timeline, update],
-              ...(note ? { resolutionNotes: note } : {}),
-            };
-          }
-          return c;
-        })
-      );
+      const existing = complaints.find((c) => c.id === id);
+      if (!existing) return;
+
+      const update = {
+        id: `update-${Date.now()}`,
+        complaintId: id,
+        status,
+        note: note || `Status changed to ${status}`,
+        createdAt: new Date().toISOString(),
+        author: author || "System",
+        authorRole: authorRole || "admin",
+      };
+      const updated: Complaint = {
+        ...existing,
+        status,
+        updatedAt: new Date().toISOString(),
+        timeline: [...existing.timeline, update],
+        ...(note ? { resolutionNotes: note } : {}),
+      };
+
+      setComplaints((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      runPersist(() => persistComplaint(updated));
     },
-    []
+    [complaints, runPersist]
   );
 
   const addNotification = useCallback(
@@ -331,110 +406,139 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         Partial<Pick<Notification, "read" | "createdAt">>
     ) => {
       if (!preferences.notificationsEnabled) return;
-      setNotifications((prev) => [
-        {
-          ...notification,
-          id: `notif-${Date.now()}`,
-          read: notification.read ?? false,
-          createdAt: notification.createdAt ?? new Date().toISOString(),
-        },
-        ...prev,
-      ]);
+      const created: Notification = {
+        ...notification,
+        id: `notif-${Date.now()}`,
+        read: notification.read ?? false,
+        createdAt: notification.createdAt ?? new Date().toISOString(),
+      };
+      setNotifications((prev) => [created, ...prev]);
+      runPersist(() => persistNotification(created));
     },
-    [preferences.notificationsEnabled]
+    [preferences.notificationsEnabled, runPersist]
   );
 
-  const markNotificationRead = useCallback((id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
-    );
-  }, []);
+  const markNotificationRead = useCallback(
+    (id: string) => {
+      const updated = notifications.map((n) => (n.id === id ? { ...n, read: true } : n));
+      setNotifications(updated);
+      updated
+        .filter((n) => n.id === id && n.read)
+        .forEach((n) => runPersist(() => persistNotification(n)));
+    },
+    [notifications, runPersist]
+  );
 
   const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  }, []);
+    const updated = notifications.map((n) => ({ ...n, read: true }));
+    setNotifications(updated);
+    updated.forEach((n) => runPersist(() => persistNotification(n)));
+  }, [notifications, runPersist]);
 
-  const addTask = useCallback((task: MaintenanceTask) => {
-    setTasks((prev) => [...prev, task]);
-  }, []);
+  const addTask = useCallback(
+    (task: MaintenanceTask) => {
+      setTasks((prev) => [...prev, task]);
+      runPersist(() => persistTask(task));
+    },
+    [runPersist]
+  );
 
-  const updateTaskStatus = useCallback((id: string, status: ComplaintStatus) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status } : t))
-    );
-  }, []);
+  const updateTaskStatus = useCallback(
+    (id: string, status: ComplaintStatus) => {
+      const existing = tasks.find((t) => t.id === id);
+      if (!existing) return;
+      const updated: MaintenanceTask = { ...existing, status };
+      setTasks((prev) => prev.map((t) => (t.id === id ? updated : t)));
+      runPersist(() => persistTask(updated));
+    },
+    [runPersist, tasks]
+  );
 
-  const addWorkNote = useCallback((taskId: string, note: string) => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? { ...t, workNotes: [...t.workNotes, note] }
-          : t
-      )
-    );
-  }, []);
+  const addWorkNote = useCallback(
+    (taskId: string, note: string) => {
+      const existing = tasks.find((t) => t.id === taskId);
+      if (!existing) return;
+      const updated: MaintenanceTask = {
+        ...existing,
+        workNotes: [...existing.workNotes, note],
+      };
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
+      runPersist(() => persistTask(updated));
+    },
+    [runPersist, tasks]
+  );
 
   const assignComplaint = useCallback(
     (id: string, departmentId: string, staffId: string, staffName: string) => {
-      setComplaints((prev) =>
-        prev.map((c) =>
-          c.id === id
-            ? {
-                ...c,
-                departmentId,
-                assignedStaffId: staffId,
-                assignedStaffName: staffName,
-                status: "Assigned",
-                updatedAt: new Date().toISOString(),
-                timeline: [
-                  ...c.timeline,
-                  {
-                    id: `update-${Date.now()}`,
-                    complaintId: id,
-                    status: "Assigned",
-                    note: `Assigned to ${staffName}`,
-                    createdAt: new Date().toISOString(),
-                    author: "Admin User",
-                    authorRole: "admin",
-                  },
-                ],
-              }
-            : c
-        )
-      );
+      const existing = complaints.find((c) => c.id === id);
+      if (!existing) return;
+      const updated: Complaint = {
+        ...existing,
+        departmentId,
+        assignedStaffId: staffId,
+        assignedStaffName: staffName,
+        status: "Assigned",
+        updatedAt: new Date().toISOString(),
+        timeline: [
+          ...existing.timeline,
+          {
+            id: `update-${Date.now()}`,
+            complaintId: id,
+            status: "Assigned",
+            note: `Assigned to ${staffName}`,
+            createdAt: new Date().toISOString(),
+            author: "Admin User",
+            authorRole: "admin",
+          },
+        ],
+      };
+      setComplaints((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      runPersist(() => persistComplaint(updated));
     },
-    []
+    [complaints, runPersist]
   );
 
   const updateComplaintPriority = useCallback(
     (id: string, priority: Complaint["priority"]) => {
-      setComplaints((prev) =>
-        prev.map((c) =>
-          c.id === id
-            ? { ...c, priority, updatedAt: new Date().toISOString() }
-            : c
-        )
-      );
+      const existing = complaints.find((c) => c.id === id);
+      if (!existing) return;
+      const updated: Complaint = {
+        ...existing,
+        priority,
+        updatedAt: new Date().toISOString(),
+      };
+      setComplaints((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      runPersist(() => persistComplaint(updated));
     },
-    []
+    [complaints, runPersist]
   );
 
-  const addDepartment = useCallback((dept: Department) => {
-    setDepartments((prev) => [...prev, dept]);
-  }, []);
+  const addDepartment = useCallback(
+    (dept: Department) => {
+      setDepartments((prev) => [...prev, dept]);
+      runPersist(() => persistDepartment(dept));
+    },
+    [runPersist]
+  );
 
   const updateDepartment = useCallback(
     (id: string, dept: Partial<Department>) => {
-      setDepartments((prev) =>
-        prev.map((d) => (d.id === id ? { ...d, ...dept } : d))
-      );
+      const existing = departments.find((d) => d.id === id);
+      if (!existing) return;
+      const updated: Department = { ...existing, ...dept };
+      setDepartments((prev) => prev.map((d) => (d.id === id ? updated : d)));
+      runPersist(() => persistDepartment(updated));
     },
-    []
+    [departments, runPersist]
   );
 
-  const deleteDepartment = useCallback((id: string) => {
-    setDepartments((prev) => prev.filter((d) => d.id !== id));
-  }, []);
+  const deleteDepartment = useCallback(
+    (id: string) => {
+      setDepartments((prev) => prev.filter((d) => d.id !== id));
+      runPersist(() => deleteDepartmentRecord(id));
+    },
+    [runPersist]
+  );
 
   const addProfile = useCallback((profile: Profile) => {
     setProfiles((prev) => [...prev, profile]);
