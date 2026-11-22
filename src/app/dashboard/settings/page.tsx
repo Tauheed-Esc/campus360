@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Camera, Image as ImageIcon, ShieldCheck } from "lucide-react";
+import { Camera, File as FileIcon, Images, Pencil, ShieldCheck } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { cn } from "@/lib/utils";
 import { initialsFromName } from "@/lib/profile-name";
@@ -13,6 +13,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -48,8 +54,9 @@ export default function SettingsPage() {
     uploadAvatar,
   } = useApp();
 
-  const fileRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const filesRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState(currentUser?.name || "");
   const [phone, setPhone] = useState(
@@ -59,6 +66,8 @@ export default function SettingsPage() {
     currentUser?.phoneCountryCode || "IN"
   );
   const [saving, setSaving] = useState(false);
+  const [pendingAvatar, setPendingAvatar] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -94,14 +103,22 @@ export default function SettingsPage() {
     toast.success("Profile updated.");
   };
 
-  const handleAvatar = async (file?: File) => {
+  const handleAvatarSelection = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Choose an image file.");
       return;
     }
-    await uploadAvatar(file);
-    toast.success("Profile photo updated.");
+    setPendingAvatar(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
+
+  const handleSaveAvatar = async () => {
+    if (!pendingAvatar) return;
+    await uploadAvatar(pendingAvatar);
+    setPendingAvatar(null);
+    setAvatarPreview(null);
+    toast.success("Profile photo saved.");
   };
 
   const handlePreference = async (
@@ -138,15 +155,42 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <Avatar className="h-20 w-20 border border-white/10">
-                  <AvatarImage
-                    src={currentUser?.avatar}
-                    alt={`${currentUser?.name || "User"} profile photo`}
-                  />
-                  <AvatarFallback className="text-xl">
-                    {initialsFromName(currentUser?.name)}
-                  </AvatarFallback>
-                </Avatar>
+                <div className="relative shrink-0">
+                  <Avatar className="h-20 w-20 border border-white/10">
+                    <AvatarImage
+                      src={avatarPreview || currentUser?.avatar}
+                      alt={`${currentUser?.name || "User"} profile photo`}
+                    />
+                    <AvatarFallback className="text-xl">
+                      {initialsFromName(currentUser?.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Edit profile photo"
+                        className="focus-ring absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-primary/40 bg-primary text-white shadow-lg transition-transform duration-300 hover:scale-105 motion-base"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="surface w-48">
+                      <DropdownMenuItem onClick={() => galleryRef.current?.click()}>
+                        <Images className="h-4 w-4" />
+                        Gallery
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => cameraRef.current?.click()}>
+                        <Camera className="h-4 w-4" />
+                        Camera
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => filesRef.current?.click()}>
+                        <FileIcon className="h-4 w-4" />
+                        Files
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-lg font-semibold text-foreground">
@@ -161,30 +205,32 @@ export default function SettingsPage() {
                   <p className="mt-1 truncate text-sm text-muted-foreground">
                     {currentUser?.email}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => fileRef.current?.click()}
-                    >
-                      <ImageIcon className="h-4 w-4" />
-                      Upload photo
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => cameraRef.current?.click()}
-                    >
-                      <Camera className="h-4 w-4" />
-                      Camera
-                    </Button>
-                  </div>
+                  {pendingAvatar && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
+                      <p className="caption-5 flex-1 text-foreground">
+                        New photo selected. Save to apply it.
+                      </p>
+                      <Button size="sm" onClick={() => void handleSaveAvatar()}>
+                        Save photo
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          setPendingAvatar(null);
+                          setAvatarPreview(null);
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
                   <input
-                    ref={fileRef}
+                    ref={galleryRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    accept="image/*"
                     className="hidden"
-                    onChange={(event) => handleAvatar(event.target.files?.[0])}
+                    onChange={(event) => handleAvatarSelection(event.target.files?.[0])}
                   />
                   <input
                     ref={cameraRef}
@@ -192,7 +238,14 @@ export default function SettingsPage() {
                     accept="image/*"
                     capture="environment"
                     className="hidden"
-                    onChange={(event) => handleAvatar(event.target.files?.[0])}
+                    onChange={(event) => handleAvatarSelection(event.target.files?.[0])}
+                  />
+                  <input
+                    ref={filesRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(event) => handleAvatarSelection(event.target.files?.[0])}
                   />
                 </div>
               </div>
@@ -265,9 +318,6 @@ export default function SettingsPage() {
                       }
                     />
                   </div>
-                  <p className="mt-1 text-[10px] text-muted-foreground/60">
-                    {country.flag} {country.label} · {country.dial} · {country.min} to {country.max} digits
-                  </p>
                 </div>
               </div>
 

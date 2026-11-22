@@ -2,185 +2,205 @@
 
 import { useState } from "react";
 import { useApp } from "@/contexts/AppContext";
-import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import {
-  HelpCircle,
-  MessageSquare,
-  Mail,
-  Phone,
-  BookOpen,
   ChevronDown,
   ChevronUp,
+  BookOpen,
+  Mail,
+  MessageSquare,
+  Phone,
   Send,
 } from "lucide-react";
+import { toast } from "sonner";
+
+const SUPPORT_EMAIL = "mohdabdultauheed098@gmail.com";
+const SUPPORT_PHONE = "+91 6281391309";
 
 const faqs = [
   {
+    question: "Who can use Campus360?",
+    answer:
+      "Students, maintenance staff, and administrators can use their role based portals. People without a KITSW email can enter a private guest demo with sample data only.",
+  },
+  {
     question: "How do I report a campus issue?",
     answer:
-      "Navigate to 'Report an Issue' from the sidebar, fill in the issue details, and submit. You'll receive a unique complaint ID to track progress.",
+      "Open Report an Issue from the sidebar, enter the title and description, choose a category and location, then submit. Your complaint receives a unique ID and starts with the Reported status.",
   },
   {
-    question: "How long does it take to resolve a complaint?",
+    question: "How is my role decided?",
     answer:
-      "Resolution times vary by issue type. Electrical and plumbing issues typically take 2-3 days, while complex maintenance may take up to a week.",
+      "For KITSW accounts, your role comes from your verified email pattern. Student IDs use the b24ec105 format, staff use es.department, and admin accounts use admin@kitw.ac.in.",
   },
   {
-    question: "Can I track my complaint status?",
+    question: "Can I track my complaint after submitting it?",
     answer:
-      "Yes! Go to 'My Complaints' to see real-time status updates, assigned staff, and resolution notes for all your submitted issues.",
+      "Yes. Open My Complaints to see the status timeline, assigned department, assigned staff, work notes, and resolution updates for each complaint.",
   },
   {
-    question: "What if my issue is not resolved?",
+    question: "What should I do if the issue is still not fixed?",
     answer:
-      "If an issue is marked resolved but you're not satisfied, use the 'Still Not Fixed' button on the complaint detail page to reopen it.",
+      "Open the complaint and select Still Not Fixed. The complaint is reopened so the maintenance team can review it again.",
   },
   {
     question: "How do I contact support?",
     answer:
-      "You can reach our support team via email at support@campus360.com or call +91-870-2345678 during business hours.",
+      "Email mohdabdultauheed098@gmail.com or call +91 6281391309. You can also use the request form on this page, which opens your email app with the request ready to send.",
   },
 ];
 
 export default function HelpPage() {
-  const { currentUser, addNotification } = useApp();
+  const { currentUser } = useApp();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subject.trim() || !message.trim()) return;
-    addNotification({
-      type: "status_changed",
-      title: "Support Request Submitted",
-      message: `Your support request "${subject}" has been submitted`,
-      userId: currentUser?.id || "",
-    });
-    setSubmitted(true);
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!subject.trim() || !message.trim()) {
+      toast.error("Add a subject and a short description.");
+      return;
+    }
+
+    const body = [
+      `Name: ${currentUser?.name || "Not provided"}`,
+      `Email: ${currentUser?.email || "Not provided"}`,
+      `Role: ${currentUser?.role || "Guest"}`,
+      "",
+      message.trim(),
+    ].join("\n");
+
+    const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+      `Campus360 support: ${subject.trim()}`
+    )}&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailto;
+    toast.success("Your email app is opening with the request ready to send.");
     setSubject("");
     setMessage("");
-    setTimeout(() => setSubmitted(false), 3000);
   };
 
   return (
     <div className="min-h-screen bg-transparent">
-      <div className="max-w-7xl mx-auto p-4 sm:p-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-              Help & Support
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Get help with Campus360
-            </p>
-          </div>
+      <div className="mx-auto max-w-7xl p-4 sm:p-6">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-foreground md:text-3xl">
+            Help &amp; Support
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Answers and direct support for Campus360
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* FAQ */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Card className="glass-card lg:col-span-2">
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
                 <BookOpen className="h-4 w-4 text-primary" />
-                Frequently Asked Questions
+                Frequently asked questions
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {faqs.map((faq, i) => (
-                <div key={i} className="border border-white/[0.06] rounded-xl overflow-hidden">
+              {faqs.map((faq, index) => (
+                <div
+                  key={faq.question}
+                  className="overflow-hidden rounded-xl border border-white/[0.06]"
+                >
                   <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex items-center justify-between p-3 text-left hover:bg-white/[0.02] transition-colors"
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                    className="flex w-full items-center justify-between gap-4 p-3 text-left transition-colors hover:bg-white/[0.02]"
                   >
                     <span className="text-sm font-medium text-foreground">
                       {faq.question}
                     </span>
-                    {openFaq === i ? (
+                    {openFaq === index ? (
                       <ChevronUp className="h-4 w-4 text-muted-foreground" />
                     ) : (
                       <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     )}
                   </button>
-                  {openFaq === i && (
-                    <div className="px-3 pb-3 text-sm text-muted-foreground/80">
+                  {openFaq === index && (
+                    <p className="px-3 pb-3 text-sm leading-relaxed text-muted-foreground/80">
                       {faq.answer}
-                    </div>
+                    </p>
                   )}
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          {/* Contact */}
           <div className="space-y-6">
             <Card className="glass-card">
               <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-base">
                   <MessageSquare className="h-4 w-4 text-[#00D4FF]" />
-                  Contact Support
+                  Contact support
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="flex items-center gap-3 p-2 rounded-lg bg-white/[0.02]">
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-2 transition-colors hover:bg-white/[0.05]"
+                >
                   <Mail className="h-4 w-4 text-primary" />
-                  <div>
-                    <p className="text-xs text-muted-foreground/60">Email</p>
-                    <p className="text-sm text-foreground">support@campus360.com</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 p-2 rounded-lg bg-white/[0.02]">
+                  <span>
+                    <span className="block text-xs text-muted-foreground/60">
+                      Email
+                    </span>
+                    <span className="block text-sm text-foreground">
+                      {SUPPORT_EMAIL}
+                    </span>
+                  </span>
+                </a>
+                <a
+                  href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}
+                  className="flex items-center gap-3 rounded-lg bg-white/[0.02] p-2 transition-colors hover:bg-white/[0.05]"
+                >
                   <Phone className="h-4 w-4 text-[#22C98B]" />
-                  <div>
-                    <p className="text-xs text-muted-foreground/60">Phone</p>
-                    <p className="text-sm text-foreground">+91-870-2345678</p>
-                  </div>
-                </div>
+                  <span>
+                    <span className="block text-xs text-muted-foreground/60">
+                      Phone
+                    </span>
+                    <span className="block text-sm text-foreground">
+                      {SUPPORT_PHONE}
+                    </span>
+                  </span>
+                </a>
               </CardContent>
             </Card>
 
-            {/* Submit Request */}
             <Card className="glass-card">
               <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-base">
                   <Send className="h-4 w-4 text-[#FFB84D]" />
-                  Submit a Request
+                  Submit a request
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {submitted ? (
-                  <div className="p-4 rounded-xl bg-[#22C98B]/10 border border-[#22C98B]/20 text-center">
-                    <p className="text-sm font-medium text-[#22C98B]">
-                      Request submitted successfully!
-                    </p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">
-                      We'll get back to you soon.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-3">
-                    <Input
-                      placeholder="Subject"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                    />
-                    <Textarea
-                      placeholder="Describe your issue..."
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                    />
-                    <Button type="submit" variant="gradient" className="w-full">
-                      Submit Request
-                    </Button>
-                  </form>
-                )}
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <Input
+                    placeholder="Subject"
+                    value={subject}
+                    onChange={(event) => setSubject(event.target.value)}
+                  />
+                  <Textarea
+                    placeholder="Describe your issue"
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                  />
+                  <Button type="submit" variant="gradient" className="w-full">
+                    Send request by email
+                  </Button>
+                  <p className="text-xs leading-relaxed text-muted-foreground/60">
+                    This opens your email app with the request addressed to{" "}
+                    {SUPPORT_EMAIL}.
+                  </p>
+                </form>
               </CardContent>
             </Card>
           </div>

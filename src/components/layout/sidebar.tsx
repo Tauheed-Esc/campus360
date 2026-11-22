@@ -40,7 +40,13 @@ const navItems: NavItem[] = [
   { label: "Help and support", href: "/dashboard/help", icon: <Question size={20} />, roles: ["student", "staff", "admin"] },
 ];
 
-export function Sidebar({ onClose }: { onClose?: () => void }) {
+export function Sidebar({
+  onClose,
+  onNavigate,
+}: {
+  onClose?: () => void;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const { currentRole } = useApp();
 
@@ -74,7 +80,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           <Link
             key={item.href}
             href={item.href}
-            onClick={onClose}
+            onClick={onNavigate}
             className={cn(
               "focus-ring flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-300 motion-base",
               isActive(item.href)

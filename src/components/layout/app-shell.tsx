@@ -30,6 +30,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setDesktopOpen(false);
   };
 
+  const closeMobileSidebar = () => {
+    setMobileOpen(false);
+  };
+
   if (authLoading || !currentRole) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-black">
@@ -44,7 +48,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-black">
       {desktopOpen && (
         <div className="hidden lg:block">
-          <Sidebar onClose={closeSidebar} />
+          <Sidebar onClose={closeSidebar} onNavigate={() => undefined} />
         </div>
       )}
 
@@ -55,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={closeSidebar}
             aria-hidden="true"
           />
-          <Sidebar onClose={closeSidebar} />
+          <Sidebar onClose={closeSidebar} onNavigate={closeMobileSidebar} />
         </div>
       )}
 
