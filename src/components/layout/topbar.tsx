@@ -32,6 +32,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { AvatarImage } from "@/components/ui/avatar";
 import { timeAgo } from "@/lib/constants";
 import { supabase } from "@/integrations/supabase/client";
 import type { Notification } from "@/lib/types";
@@ -61,12 +72,16 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
     setCurrentRole,
     setCurrentUserId,
     isGuest,
+    preferences,
   } = useApp();
   const [search, setSearch] = useState("");
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
-  const userNotifications = notifications.filter(
-    (n) => !currentUser || n.userId === currentUser.id || currentRole === "admin"
-  );
+  const userNotifications = preferences.notificationsEnabled
+    ? notifications.filter(
+        (n) => !currentUser || n.userId === currentUser.id || currentRole === "admin"
+      )
+    : [];
   const unreadCount = userNotifications.filter((n) => !n.read).length;
 
   const initials = currentUser?.name
@@ -82,6 +97,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
     await supabase.auth.signOut();
     setCurrentRole(null);
     setCurrentUserId(null);
+    setConfirmLogout(false);
     router.push("/login");
   };
 
@@ -97,7 +113,7 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         <button
           onClick={onMenuClick}
-          className="focus-ring rounded-lg p-2 text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base lg:hidden"
+          className="focus-ring rounded-lg p-2 text-[#9B9B9B] transition-colors duration-300 hover:bg-[#272727] hover:text-white motion-base"
           aria-label="Open menu"
         >
           <List size={20} />
@@ -192,6 +208,10 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
             <DropdownMenuTrigger asChild>
               <button className="focus-ring flex items-center gap-2 rounded-lg p-1 pr-2 transition-colors duration-300 hover:bg-[#272727] motion-base">
                 <Avatar className="h-8 w-8">
+                  <AvatarImage
+                    src={currentUser?.avatar}
+                    alt={`${currentUser?.name || "User"} profile photo`}
+                  />
                   <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                 </Avatar>
                 <span className="hidden flex-col items-start leading-tight sm:flex">
@@ -224,7 +244,10 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/5" />
-              <DropdownMenuItem onClick={handleLogout} className="text-[#FF647C]">
+              <DropdownMenuItem
+                onClick={() => setConfirmLogout(true)}
+                className="text-[#FF647C]"
+              >
                 <SignOut size={16} aria-hidden="true" />
                 Sign out
               </DropdownMenuItem>
@@ -232,6 +255,23 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
           </DropdownMenu>
         </div>
       </div>
+
+      <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out of Campus360?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will need to sign in again to access your workspace.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void handleLogout()}>
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   );
 }

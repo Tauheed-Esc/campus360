@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(true);
   const { currentRole, authLoading } = useApp();
   const router = useRouter();
 
@@ -18,6 +19,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace("/login");
     }
   }, [authLoading, currentRole, router]);
+
+  const openSidebar = () => {
+    if (window.innerWidth >= 1024) setDesktopOpen(true);
+    else setMobileOpen(true);
+  };
+
+  const closeSidebar = () => {
+    setMobileOpen(false);
+    setDesktopOpen(false);
+  };
 
   if (authLoading || !currentRole) {
     return (
@@ -31,25 +42,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-black">
-      <div className="hidden lg:block">
-        <Sidebar />
-      </div>
+      {desktopOpen && (
+        <div className="hidden lg:block">
+          <Sidebar onClose={closeSidebar} />
+        </div>
+      )}
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-xl"
-            onClick={() => setMobileOpen(false)}
+            className="absolute inset-0 bg-transparent"
+            onClick={closeSidebar}
             aria-hidden="true"
           />
-          <div className="absolute left-0 top-0 h-full">
-            <Sidebar />
-          </div>
+          <Sidebar onClose={closeSidebar} />
         </div>
       )}
 
-      <div className={cn("transition-transform duration-500 motion-base lg:pl-72")}>
-        <Topbar onMenuClick={() => setMobileOpen(true)} />
+      <div className={cn("transition-all duration-500 motion-base", desktopOpen && "lg:pl-72")}>
+        <Topbar onMenuClick={openSidebar} />
         <main className="p-4 md:p-6 lg:p-8">{children}</main>
         <footer className="mt-8 border-t border-white/5 px-6 py-6">
           <div className="flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between">

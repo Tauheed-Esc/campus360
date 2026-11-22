@@ -25,6 +25,7 @@ export type Category =
 export interface Profile {
   id: string;
   name: string;
+  rollNumber?: string;
   email: string;
   role: Role;
   avatar?: string;
@@ -35,8 +36,17 @@ export interface Profile {
   studentSerial?: string;
   campus: string;
   phone?: string;
+  phoneCountryCode?: string;
   onboarded?: boolean;
   createdAt: string;
+}
+
+export interface NotificationPreferences {
+  notificationsEnabled: boolean;
+  emailNotifications: boolean;
+  smsNotifications: boolean;
+  pushNotifications: boolean;
+  theme: "dark" | "light";
 }
 
 export interface Campus {

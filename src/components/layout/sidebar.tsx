@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CaretLeft,
-  CaretRight,
+  X,
   ChartBar,
   Question,
   ClipboardText,
@@ -42,8 +40,7 @@ const navItems: NavItem[] = [
   { label: "Help and support", href: "/dashboard/help", icon: <Question size={20} />, roles: ["student", "staff", "admin"] },
 ];
 
-export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
   const { currentRole } = useApp();
 
@@ -51,24 +48,20 @@ export function Sidebar() {
     currentRole ? item.roles.includes(currentRole) : true
   );
 
+  const isActive = (href: string) =>
+    pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
+
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-white/5 bg-[#181818] transition-transform duration-500 motion-base",
-        collapsed ? "w-20" : "w-72"
-      )}
-    >
+    <aside className="fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-white/5 bg-sidebar text-sidebar-foreground">
       <div className="flex h-16 items-center justify-between border-b border-white/5 px-4">
-        <Logo showText={!collapsed} size={32} />
+        <Logo showText size={32} />
         <button
-          onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "focus-ring flex h-8 w-8 items-center justify-center rounded-lg bg-[#272727] text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base",
-            collapsed && "rotate-180"
-          )}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          type="button"
+          onClick={onClose}
+          className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg bg-[#272727] text-[#9B9B9B] transition-colors duration-300 hover:text-white motion-base"
+          aria-label="Close sidebar"
         >
-          {collapsed ? <CaretRight size={18} /> : <CaretLeft size={18} />}
+          <X size={18} />
         </button>
       </div>
 
@@ -77,35 +70,28 @@ export function Sidebar() {
         role="navigation"
         aria-label="Main navigation"
       >
-        {filteredItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "focus-ring flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-300 motion-base",
-                isActive
-                  ? "bg-[#313131] text-white"
-                  : "text-[#9B9B9B] hover:bg-[#272727] hover:text-white",
-                collapsed && "justify-center"
-              )}
-              title={collapsed ? item.label : undefined}
-            >
-              <span className="flex shrink-0 items-center" aria-hidden="true">
-                {item.icon}
-              </span>
-              {!collapsed && <span className="truncate">{item.label}</span>}
-            </Link>
-          );
-        })}
+        {filteredItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            className={cn(
+              "focus-ring flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors duration-300 motion-base",
+              isActive(item.href)
+                ? "bg-primary/15 text-primary"
+                : "text-[#9B9B9B] hover:bg-[#272727] hover:text-white"
+            )}
+          >
+            <span className="flex shrink-0 items-center" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="truncate">{item.label}</span>
+          </Link>
+        ))}
       </nav>
 
       <div className="border-t border-white/5 p-3">
-        {!collapsed && (
-          <p className="caption-5 text-center text-[#9B9B9B]">Campus360 v1.0.0</p>
-        )}
+        <p className="caption-5 text-center text-[#9B9B9B]">Campus360 v1.0.0</p>
       </div>
     </aside>
   );

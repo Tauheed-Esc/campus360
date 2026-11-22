@@ -12,6 +12,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
 import { isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
+import {
+  DEFAULT_PREFERENCES,
+  loadGuestWorkspace,
+  saveGuestWorkspace,
+} from "@/lib/guest-storage";
 import type {
   AppState,
   Complaint,
@@ -19,6 +24,7 @@ import type {
   Department,
   MaintenanceTask,
   Notification,
+  NotificationPreferences,
   Profile,
   Role,
 } from "@/lib/types";
@@ -61,11 +67,14 @@ interface AppContextValue extends AppState {
   updateDepartment: (id: string, dept: Partial<Department>) => void;
   deleteDepartment: (id: string) => void;
   addProfile: (profile: Profile) => void;
-  updateProfile: (id: string, profile: Partial<Profile>) => void;
+  updateProfile: (id: string, profile: Partial<Profile>) => Promise<void>;
   deleteProfile: (id: string) => void;
+  updatePreferences: (prefs: Partial<NotificationPreferences>) => Promise<void>;
+  uploadAvatar: (file: File) => Promise<void>;
   currentUser: Profile | null;
   authLoading: boolean;
   isGuest: boolean;
+  preferences: NotificationPreferences;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -81,6 +90,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [isGuest, setIsGuest] = useState(false);
+  const [preferences, setPreferences] = useState<NotificationPreferences>(
+    DEFAULT_PREFERENCES
+  );
 
   const updateCurrentRole = useCallback((role: Role | null) => {
     setCurrentRole(role);
@@ -108,19 +120,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!isKitswEmail(user.email)) {
-        const guest = createGuestWorkspace({
+        const generated = createGuestWorkspace({
           id: user.id,
           name: user.user_metadata?.full_name ?? user.user_metadata?.name,
           email: user.email,
           avatar: user.user_metadata?.avatar_url ?? user.user_metadata?.picture,
           createdAt: user.created_at,
         });
+        const saved = loadGuestWorkspace(user.id);
+        const guest = saved ?? {
+          profile: generated.profile,
+          complaints: generated.complaints,
+          tasks: [] as MaintenanceTask[],
+          notifications: generated.notifications,
+          preferences: DEFAULT_PREFERENCES,
+        };
 
         if (active) {
           setProfiles([guest.profile]);
           setComplaints(guest.complaints);
-          setTasks([]);
+          setTasks(guest.tasks);
           setNotifications(guest.notifications);
+          setPreferences(guest.preferences);
           setCurrentUserId(guest.profile.id);
           setCurrentRole("student");
           setIsGuest(true);
@@ -136,9 +157,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const { data: storedProfile } = await supabase
         .from("profiles")
-        .select("name, role, campus, phone, department, department_code, academic_department, batch_year, student_serial, onboarded")
+        .select("name, roll_number, avatar_url, phone_country_code, role, campus, phone, department, department_code, academic_department, batch_year, student_serial, onboarded")
         .eq("id", user.id)
         .maybeSingle();
+
+      const { data: storedPreferences } = await supabase
+        .from("notification_preferences")
+        .select("notifications_enabled, email_notifications, sms_notifications, push_notifications, theme")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (storedPreferences) {
+        setPreferences({
+          notificationsEnabled: storedPreferences.notifications_enabled,
+          emailNotifications: storedPreferences.email_notifications,
+          smsNotifications: storedPreferences.sms_notifications,
+          pushNotifications: storedPreferences.push_notifications,
+          theme: storedPreferences.theme === "light" ? "light" : "dark",
+        });
+      }
 
       const profile = profileFromAuthUser(user, storedProfile);
       if (!storedProfile) {
@@ -291,6 +328,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       notification: Omit<Notification, "id" | "read" | "createdAt"> &
         Partial<Pick<Notification, "read" | "createdAt">>
     ) => {
+      if (!preferences.notificationsEnabled) return;
       setNotifications((prev) => [
         {
           ...notification,
@@ -301,7 +339,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...prev,
       ]);
     },
-    []
+    [preferences.notificationsEnabled]
   );
 
   const markNotificationRead = useCallback((id: string) => {
@@ -400,11 +438,105 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProfiles((prev) => [...prev, profile]);
   }, []);
 
-  const updateProfile = useCallback((id: string, profile: Partial<Profile>) => {
-    setProfiles((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...profile } : p))
-    );
-  }, []);
+  const persistGuestWorkspace = useCallback(() => {
+    if (!isGuest || !currentUser) return;
+    saveGuestWorkspace(currentUser.id, {
+      profile: currentUser,
+      complaints,
+      tasks,
+      notifications,
+      preferences,
+    });
+  }, [complaints, currentUser, isGuest, notifications, preferences, tasks]);
+
+  useEffect(() => {
+    persistGuestWorkspace();
+  }, [persistGuestWorkspace]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", preferences.theme === "dark");
+  }, [preferences.theme]);
+
+  const updateProfile = useCallback(
+    async (id: string, profile: Partial<Profile>) => {
+      setProfiles((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, ...profile } : p))
+      );
+
+      if (id.startsWith("guest-")) return;
+
+      const dbUpdate: Record<string, string> = {};
+      if (profile.name !== undefined) dbUpdate.name = profile.name;
+      if (profile.avatar !== undefined) dbUpdate.avatar_url = profile.avatar;
+      if (profile.phone !== undefined) dbUpdate.phone = profile.phone;
+      if (profile.phoneCountryCode !== undefined) {
+        dbUpdate.phone_country_code = profile.phoneCountryCode;
+      }
+
+      if (Object.keys(dbUpdate).length === 0) return;
+      const { error } = await supabase
+        .from("profiles")
+        .update({ ...dbUpdate, updated_at: new Date().toISOString() })
+        .eq("id", id);
+
+      if (error) console.error("Campus360 profile update failed:", error.message);
+    },
+    []
+  );
+
+  const updatePreferences = useCallback(
+    async (prefs: Partial<NotificationPreferences>) => {
+      setPreferences((prev) => ({ ...prev, ...prefs }));
+      if (!currentUser || currentUser.id.startsWith("guest-")) return;
+
+      const { error } = await supabase.from("notification_preferences").upsert(
+        {
+          user_id: currentUser.id,
+          notifications_enabled: prefs.notificationsEnabled,
+          email_notifications: prefs.emailNotifications,
+          sms_notifications: prefs.smsNotifications,
+          push_notifications: prefs.pushNotifications,
+          theme: prefs.theme,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+
+      if (error) console.error("Campus360 preferences update failed:", error.message);
+    },
+    [currentUser]
+  );
+
+  const uploadAvatar = useCallback(
+    async (file: File) => {
+      if (!currentUser) return;
+
+      if (currentUser.id.startsWith("guest-")) {
+        const reader = new FileReader();
+        const dataUrl = await new Promise<string>((resolve) => {
+          reader.onload = () => resolve(String(reader.result));
+          reader.readAsDataURL(file);
+        });
+        await updateProfile(currentUser.id, { avatar: dataUrl });
+        return;
+      }
+
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${currentUser.id}/${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) {
+        console.error("Campus360 avatar upload failed:", uploadError.message);
+        return;
+      }
+
+      const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+      await updateProfile(currentUser.id, { avatar: data.publicUrl });
+    },
+    [currentUser, updateProfile]
+  );
 
   const deleteProfile = useCallback((id: string) => {
     setProfiles((prev) => prev.filter((p) => p.id !== id));
@@ -451,6 +583,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     currentUser,
     authLoading,
     isGuest,
+    preferences,
+    updatePreferences,
+    uploadAvatar,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
