@@ -136,15 +136,6 @@ export const demoProfiles: Profile[] = [
     phone: "+91-98765 43225",
     createdAt: "2022-11-12",
   },
-  {
-    id: "admin-1",
-    name: "Admin User",
-    email: "admin@kitw.ac.in",
-    role: "admin",
-    campus: "KITSW Main Campus",
-    phone: "+91-98765 43230",
-    createdAt: "2022-01-01",
-  },
 ];
 
 export const demoDepartments: Department[] = [

@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
-import { isKitswEmail } from "@/lib/kitsw-email";
+import { isAdminAllowlistEmail, isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
 import { readCachedTheme, writeCachedTheme } from "@/lib/theme-storage";
 import {
@@ -120,7 +120,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      if (!isKitswEmail(user.email)) {
+      const isAdminEmail = isAdminAllowlistEmail(user.email);
+
+      if (!isKitswEmail(user.email) && !isAdminEmail) {
         const generated = createGuestWorkspace({
           id: user.id,
           name: user.user_metadata?.full_name ?? user.user_metadata?.name,
@@ -154,6 +156,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setIsGuest(false);
 
       const { error: ruleError } = await supabase.rpc("apply_email_role_rules");
+      const roleSyncOk = !ruleError;
       if (ruleError) console.error("Campus360 role rule sync failed:", ruleError.message);
 
       const { data: storedProfile } = await supabase
@@ -179,7 +182,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const profile = profileFromAuthUser(user, storedProfile);
-      if (!storedProfile) {
+      if (isAdminEmail && roleSyncOk) {
+        profile.role = "admin";
+      }
+
+      if (!storedProfile && !(isAdminEmail && roleSyncOk)) {
         const { error } = await supabase.from("profiles").insert({
           id: user.id,
           name: profile.name,

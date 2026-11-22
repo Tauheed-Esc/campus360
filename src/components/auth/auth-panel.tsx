@@ -27,11 +27,6 @@ const demoAccounts = [
     description: "Staff portal",
     email: "suresh.babu@kitw.ac.in",
   },
-  {
-    role: "admin" as const,
-    description: "Admin portal",
-    email: "admin@kitw.ac.in",
-  },
 ];
 
 type Mode = "login" | "signup";
@@ -70,11 +65,9 @@ export function AuthPanel({ mode }: { mode: Mode }) {
     }
   }, [currentUser, router]);
 
-  const handleDemoLogin = (role: "student" | "staff" | "admin") => {
+  const handleDemoLogin = (role: "student" | "staff") => {
     setError(null);
-    setCurrentUserId(
-      role === "student" ? "student-1" : role === "staff" ? "staff-1" : "admin-1"
-    );
+    setCurrentUserId(role === "student" ? "student-1" : "staff-1");
     setCurrentRole(role);
     router.push("/dashboard");
   };
@@ -192,7 +185,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
                 <span className="text-white">@kitsw.ac.in</span> opens the campus workspace with role rules.
               </p>
               <p className="caption-5 mt-2 leading-relaxed text-[#9B9B9B]">
-                Any other Google email opens a private guest demo using your name and email, with no campus data.
+                Other Google emails open a private guest demo, except the two approved admin accounts.
               </p>
             </div>
 
@@ -200,7 +193,7 @@ export function AuthPanel({ mode }: { mode: Mode }) {
               <p className="caption-5 mb-3 text-center text-[#9B9B9B]">
                 OR EXPLORE A DEMO ACCOUNT
               </p>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2">
                 {demoAccounts.map((acc) => (
                   <Button
                     key={acc.role}

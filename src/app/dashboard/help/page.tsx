@@ -34,7 +34,7 @@ const faqs = [
   {
     question: "How is my role decided?",
     answer:
-      "For KITSW accounts, your role comes from your verified email pattern. Student IDs use the b24ec105 format, staff use es.department, and admin accounts use admin@kitw.ac.in.",
+      "For KITSW accounts, your role comes from your verified email pattern. Student IDs use the b24ec105 format and staff use es.department. Admin access is limited to the two approved accounts.",
   },
   {
     question: "Can I track my complaint after submitting it?",
