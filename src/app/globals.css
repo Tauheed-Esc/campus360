@@ -507,6 +507,20 @@ html:not(.dark) [fill="#9B9B9B"] {
 html:not(.dark) [stroke="#313131"] {
   stroke: #cbd5e1;
 }
+html:not(.dark) [fill="#fff"],
+html:not(.dark) [fill="#FFFFFF"] {
+  fill: hsl(var(--foreground) / 0.18);
+}
+html:not(.dark) [stroke="#fff"],
+html:not(.dark) [stroke="#FFFFFF"] {
+  stroke: hsl(var(--foreground) / 0.2);
+}
+html:not(.dark) [fill="#7865FF"] {
+  fill: #5b45d6;
+}
+html:not(.dark) [stroke="#7865FF"] {
+  stroke: #5b45d6;
+}
 
 html:not(.dark) .tagline-word:not(.is-visible) {
   color: hsl(var(--foreground) / 0.4);

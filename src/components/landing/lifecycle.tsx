@@ -85,7 +85,8 @@ export function Lifecycle() {
       titleRef.current!.textContent = legs[index].title;
       bodyRef.current!.textContent = legs[index].body;
       dotsRef.current.forEach((dot, i) => {
-        dot.style.background = i <= index ? "#7865FF" : "rgba(255,255,255,0.15)";
+        dot.style.background =
+          i <= index ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.15)";
       });
     });
   }, []);

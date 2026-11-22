@@ -78,8 +78,6 @@ export function Activity3D() {
       const railHeight = railRef.current?.clientHeight ?? 0;
       const cardStep = Math.max(118, railHeight * 0.42);
 
-      root.style.backgroundColor = "#000000";
-
       if (stageRef.current) {
         stageRef.current.style.opacity = String(intro);
         stageRef.current.style.transform = `perspective(1300px) rotateX(${lerp(8, 0, intro)}deg)`;
@@ -120,7 +118,8 @@ export function Activity3D() {
       }
 
       dotRefs.current.forEach((dot, i) => {
-        dot.style.background = i <= activeIndex ? "#7865FF" : "rgba(255,255,255,0.15)";
+        dot.style.background =
+          i <= activeIndex ? "hsl(var(--primary))" : "hsl(var(--foreground) / 0.15)";
       });
     };
 
