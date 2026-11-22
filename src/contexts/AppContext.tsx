@@ -463,7 +463,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         prev.map((p) => (p.id === id ? { ...p, ...profile } : p))
       );
 
-      if (id.startsWith("guest-")) return;
+      if (id.startsWith("guest-") || id.startsWith("student-") || id.startsWith("staff-") || id.startsWith("admin-")) {
+        return;
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) return;
 
       const dbUpdate: Record<string, string> = {};
       if (profile.name !== undefined) dbUpdate.name = profile.name;
@@ -486,17 +491,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const updatePreferences = useCallback(
     async (prefs: Partial<NotificationPreferences>) => {
-      setPreferences((prev) => ({ ...prev, ...prefs }));
-      if (!currentUser || currentUser.id.startsWith("guest-")) return;
+      const next = { ...preferences, ...prefs };
+      setPreferences(next);
+
+      if (
+        !currentUser ||
+        currentUser.id.startsWith("guest-") ||
+        currentUser.id.startsWith("student-") ||
+        currentUser.id.startsWith("staff-") ||
+        currentUser.id.startsWith("admin-")
+      ) {
+        return;
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) return;
 
       const { error } = await supabase.from("notification_preferences").upsert(
         {
-          user_id: currentUser.id,
-          notifications_enabled: prefs.notificationsEnabled,
-          email_notifications: prefs.emailNotifications,
-          sms_notifications: prefs.smsNotifications,
-          push_notifications: prefs.pushNotifications,
-          theme: prefs.theme,
+          user_id: sessionData.session.user.id,
+          notifications_enabled: next.notificationsEnabled,
+          email_notifications: next.emailNotifications,
+          sms_notifications: next.smsNotifications,
+          push_notifications: next.pushNotifications,
+          theme: next.theme,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id" }
@@ -504,14 +522,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (error) console.error("Campus360 preferences update failed:", error.message);
     },
-    [currentUser]
+    [currentUser, preferences]
   );
 
   const uploadAvatar = useCallback(
     async (file: File) => {
       if (!currentUser) return;
 
-      if (currentUser.id.startsWith("guest-")) {
+      const isLocalUser =
+        currentUser.id.startsWith("guest-") ||
+        currentUser.id.startsWith("student-") ||
+        currentUser.id.startsWith("staff-") ||
+        currentUser.id.startsWith("admin-");
+
+      if (isLocalUser) {
         const reader = new FileReader();
         const dataUrl = await new Promise<string>((resolve) => {
           reader.onload = () => resolve(String(reader.result));
