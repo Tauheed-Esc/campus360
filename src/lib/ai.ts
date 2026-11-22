@@ -1,4 +1,11 @@
-import type { AISuggestion, Category, Priority } from "./types";
+import type {
+  AISuggestion,
+  Category,
+  Priority,
+  QuickReportDraft,
+  SuggestedField,
+} from "./types";
+import { FLOORS } from "./constants";
 
 // Rule-based simulated AI engine for Campus360
 // In production this would call a trained ML model via API
@@ -115,6 +122,173 @@ export function generateAISuggestion(
     confidence: Math.round(confidence),
     reasoning,
     recurringIssue,
+  };
+}
+
+function countMatches(text: string, keywords: string[]): number {
+  return keywords.reduce(
+    (total, keyword) => total + (text.includes(keyword.toLowerCase()) ? 1 : 0),
+    0
+  );
+}
+
+function tidyText(value: string): string {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function makeField<T extends string>(
+  userValue: T | "",
+  aiValue: T | "",
+  confidence: number,
+  reason?: string,
+  preferAi = false
+): SuggestedField<T> {
+  const useAi = preferAi && Boolean(aiValue);
+  return {
+    userValue,
+    aiValue,
+    value: useAi ? aiValue : userValue || aiValue,
+    source: useAi ? "ai" : "user",
+    confidence,
+    reason,
+  };
+}
+
+function buildDescription(
+  rawReport: string,
+  category: Category,
+  photoAttached: boolean,
+  building: string,
+  floor: string
+): string {
+  const tidy = tidyText(rawReport);
+  const location = [building, floor].filter(Boolean).join(" · ");
+  const subject: Record<Category, string> = {
+    Electrical: "An electrical issue was reported",
+    Plumbing: "A water or plumbing issue was reported",
+    Cleaning: "A cleaning issue was reported",
+    Furniture: "A furniture issue was reported",
+    "IT & Network": "An IT or network issue was reported",
+    "Laboratory Equipment": "A laboratory equipment issue was reported",
+    "Classroom Equipment": "A classroom equipment issue was reported",
+    Safety: "A safety issue was reported",
+    Other: "A campus issue was reported",
+  };
+
+  const opening = tidy
+    ? `Reported: ${tidy}${/[.!?]$/.test(tidy) ? "" : "."}`
+    : `${subject[category]}${location ? ` at ${location}` : ""}.`;
+  const classification =
+    category === "Other"
+      ? "The category is unclear and needs staff review."
+      : `Preliminary category: ${category}.`;
+  const detail = tidy
+    ? "This was submitted as a short note; staff can follow up for exact details if needed."
+    : "No written details were provided.";
+  const photo = photoAttached ? "A photo is attached for reference." : "";
+
+  return [opening, classification, detail, photo].filter(Boolean).join(" ");
+}
+
+export function draftReport(input: {
+  rawReport: string;
+  building?: string;
+  floor?: string;
+  photoAttached?: boolean;
+}): QuickReportDraft {
+  const tidy = tidyText(input.rawReport);
+  const text = tidy.toLowerCase();
+  const suggestion = generateAISuggestion(tidy, "");
+  const building = tidyText(input.building ?? "");
+  const floor = input.floor && FLOORS.includes(input.floor) ? input.floor : "";
+  const photoAttached = Boolean(input.photoAttached);
+
+  const categoryScore = countMatches(text, categoryKeywords[suggestion.category] ?? []);
+  const priorityScore = countMatches(text, priorityKeywords[suggestion.priority] ?? []);
+  const urgentScore = countMatches(text, priorityKeywords.Critical);
+
+  const category =
+    suggestion.category === "Other" && categoryScore === 0 ? "Other" : suggestion.category;
+  const categoryConfidence =
+    category === "Other" ? 32 : Math.min(95, 58 + categoryScore * 16);
+
+  let priority = suggestion.priority;
+  let priorityConfidence = Math.min(95, 52 + priorityScore * 18);
+  let priorityReason = suggestion.reasoning;
+
+  if (urgentScore === 0 && priority === "High") {
+    priority = "Medium";
+    priorityConfidence = 68;
+    priorityReason = "No urgent or safety wording detected, so this was kept at Medium priority.";
+  }
+
+  const cleanedTitle = tidy.replace(/[.!?]+$/, "");
+  const title = cleanedTitle
+    ? cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1)
+    : photoAttached
+      ? "Issue reported with photo"
+      : "Campus issue report";
+
+  const description = buildDescription(tidy, category, photoAttached, building, floor);
+  const descriptionConfidence = tidy ? 88 : 42;
+
+  const needsTriage =
+    !building ||
+    !tidy ||
+    category === "Other" ||
+    categoryConfidence < 45 ||
+    priorityConfidence < 45;
+
+  return {
+    rawReport: tidy,
+    title: makeField(
+      tidy as string,
+      title,
+      tidy ? 100 : 60,
+      tidy ? "Cleaned from the note you typed." : "Generated from your photo/location.",
+      Boolean(tidy)
+    ),
+    description: makeField(
+      "",
+      description,
+      descriptionConfidence,
+      tidy
+        ? "Drafted from your note without adding details you did not give."
+        : "Drafted from the signal you provided.",
+      true
+    ),
+    category: makeField(
+      "",
+      category,
+      categoryConfidence,
+      category === "Other"
+        ? "No clear keyword match — needs staff review."
+        : `Matched keywords for ${category}.`,
+      true
+    ),
+    priority: makeField("", priority, priorityConfidence, priorityReason, true),
+    building: makeField(
+      building as string,
+      building as string,
+      building ? 100 : 0,
+      building ? "Selected by you." : "Not provided — staff will triage.",
+      false
+    ),
+    floor: makeField(
+      floor as string,
+      floor as string,
+      floor ? 100 : 0,
+      floor ? "Selected by you." : "Optional — leave blank if unsure.",
+      false
+    ),
+    room: makeField(
+      "",
+      "",
+      0,
+      "Optional — add only if you know the exact room.",
+      false
+    ),
+    needsTriage,
   };
 }
 

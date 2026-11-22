@@ -90,6 +90,9 @@ export interface Complaint {
   createdAt: string;
   updatedAt: string;
   resolutionNotes?: string;
+  rawReport?: string;
+  aiConfidence?: number;
+  needsTriage?: boolean;
   timeline: ComplaintUpdate[];
 }
 
@@ -136,6 +139,30 @@ export interface AISuggestion {
   reasoning: string;
   duplicateComplaintId?: string;
   recurringIssue?: boolean;
+}
+
+export type SuggestionSource = "user" | "ai";
+
+export type SuggestedField<T extends string> = {
+  userValue: T | "";
+  aiValue: T | "";
+  value: T | "";
+  source: SuggestionSource;
+  confidence: number;
+  reason?: string;
+  edited?: boolean;
+};
+
+export interface QuickReportDraft {
+  rawReport: string;
+  title: SuggestedField<string>;
+  description: SuggestedField<string>;
+  category: SuggestedField<Category>;
+  priority: SuggestedField<Priority>;
+  building: SuggestedField<string>;
+  floor: SuggestedField<string>;
+  room: SuggestedField<string>;
+  needsTriage: boolean;
 }
 
 export interface AnalyticsData {

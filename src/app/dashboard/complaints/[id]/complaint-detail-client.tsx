@@ -20,6 +20,7 @@ import {
   FileText,
   Image as ImageIcon,
   MessageSquare,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import {
@@ -189,6 +190,49 @@ export default function ComplaintDetailPage() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Quick report + AI metadata */}
+            {(complaint.rawReport || complaint.aiConfidence || complaint.needsTriage) && (
+              <Card className="glass-card">
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-primary" />
+                    Quick report details
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {complaint.rawReport && (
+                    <div>
+                      <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">
+                        Original note
+                      </p>
+                      <p className="mt-0.5 text-sm italic text-foreground/80">
+                        &ldquo;{complaint.rawReport}&rdquo;
+                      </p>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {complaint.aiConfidence !== undefined && (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] font-medium text-primary"
+                        style={{ borderColor: `${getStatusColor("Reported")}40` }}
+                      >
+                        AI confidence {complaint.aiConfidence}%
+                      </Badge>
+                    )}
+                    {complaint.needsTriage && (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] font-medium text-[#FFB84D]"
+                      >
+                        Needs staff triage
+                      </Badge>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Image */}
             {complaint.imageUrl && (
