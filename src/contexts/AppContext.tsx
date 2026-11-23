@@ -14,6 +14,7 @@ import { profileFromAuthUser } from "@/lib/auth-profile";
 import { isAdminAllowlistEmail, isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
 import { readCachedTheme, writeCachedTheme } from "@/lib/theme-storage";
+import { createLocalId } from "@/lib/utils";
 import {
   deleteDepartmentRecord,
   loadRealWorkspace,
@@ -429,7 +430,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!existing) return;
 
       const update = {
-        id: `update-${Date.now()}`,
+        id: createLocalId("update"),
         complaintId: id,
         status,
         note: note || `Status changed to ${status}`,
@@ -459,7 +460,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!preferences.notificationsEnabled) return;
       const created: Notification = {
         ...notification,
-        id: `notif-${Date.now()}`,
+        id: createLocalId("notif"),
         read: notification.read ?? false,
         createdAt: notification.createdAt ?? new Date().toISOString(),
       };
@@ -533,7 +534,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         timeline: [
           ...existing.timeline,
           {
-            id: `update-${Date.now()}`,
+            id: createLocalId("update"),
             complaintId: id,
             status: "Assigned",
             note: `Assigned to ${staffName}`,

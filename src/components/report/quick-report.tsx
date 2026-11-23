@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -60,6 +61,7 @@ import type {
   QuickReportDraft,
   SuggestedField,
 } from "@/lib/types";
+import { createLocalId } from "@/lib/utils";
 import { SuggestionField } from "./suggestion-field";
 
 const captureSchema = z
@@ -105,7 +107,7 @@ const buildingOptions = ["Near my location", ...BUILDINGS];
 
 export function QuickReport() {
   const router = useRouter();
-  const { currentUser, complaints, addComplaint, addNotification } = useApp();
+  const { currentUser, complaints, addComplaint, addNotification, isGuest } = useApp();
   const userId = currentUser?.id ?? "anonymous";
 
   const [step, setStep] = useState<"capture" | "review">("capture");
@@ -314,7 +316,21 @@ export function QuickReport() {
     setSubmitting(true);
 
     try {
-      const complaintId = generateComplaintId(complaints.map((complaint) => complaint.id));
+      const isLocalSession =
+        isGuest || /^(student|staff|admin|guest)-/.test(currentUser?.id ?? "");
+
+      let complaintId: string;
+      if (isLocalSession) {
+        complaintId = generateComplaintId(complaints.map((complaint) => complaint.id));
+      } else {
+        const { data: allocatedId, error: idError } = await supabase.rpc(
+          "next_complaint_id"
+        );
+        if (idError || typeof allocatedId !== "string") {
+          throw new Error("Could not allocate a complaint ID");
+        }
+        complaintId = allocatedId;
+      }
       const usedAiFields = [
         draft.title.source === "ai" ? "title" : "",
         draft.description.source === "ai" ? "description" : "",
@@ -355,7 +371,7 @@ export function QuickReport() {
         needsTriage: reviewNeedsTriage,
         timeline: [
           {
-            id: `update-${Date.now()}`,
+            id: createLocalId("update"),
             complaintId,
             status: "Reported",
             note: noteParts.join(" · "),
@@ -398,6 +414,7 @@ export function QuickReport() {
     finalPriority,
     finalRoom,
     finalTitle,
+    isGuest,
     locationCoords,
     photo,
     rawReport,
