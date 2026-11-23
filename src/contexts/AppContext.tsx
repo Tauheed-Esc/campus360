@@ -81,6 +81,7 @@ interface AppContextValue extends AppState {
   deleteProfile: (id: string) => void;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => Promise<void>;
   uploadAvatar: (file: File) => Promise<void>;
+  refreshWorkspace: () => Promise<void>;
   currentUser: Profile | null;
   authLoading: boolean;
   isGuest: boolean;
@@ -128,6 +129,51 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [currentUserId, isGuest]
   );
+
+  const refreshWorkspace = useCallback(async () => {
+    if (isGuest || isLocalAccountId(currentUserId)) return;
+
+    try {
+      const workspace = await loadRealWorkspace();
+      setComplaints(workspace.complaints);
+      setTasks(workspace.tasks);
+      setNotifications(workspace.notifications);
+      setDepartments(workspace.departments);
+      setProfiles((previous) => {
+        const current = previous.find((item) => item.id === currentUserId);
+        const next = workspace.profiles.some((item) => item.id === currentUserId)
+          ? workspace.profiles.map((item) =>
+              item.id === currentUserId
+                ? {
+                    ...item,
+                    email: item.email || current?.email || "",
+                    avatar: item.avatar || current?.avatar,
+                  }
+                : item
+            )
+          : [...(current ? [current] : []), ...workspace.profiles];
+        return next;
+      });
+    } catch {
+      // Keep the current in-memory workspace if a refresh fails.
+    }
+  }, [currentUserId, isGuest]);
+
+  useEffect(() => {
+    if (isGuest || isLocalAccountId(currentUserId)) return;
+
+    const reload = () => void refreshWorkspace();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+
+    window.addEventListener("focus", reload);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", reload);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [currentUserId, isGuest, refreshWorkspace]);
 
   useEffect(() => {
     let active = true;
@@ -738,6 +784,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     preferences,
     updatePreferences,
     uploadAvatar,
+    refreshWorkspace,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
