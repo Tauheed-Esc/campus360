@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 
 test("student reports an issue with AI draft and tracks it", async ({ page }) => {
-  page.on("pageerror", (error) => console.log("PAGE_ERROR", error.message));
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") console.log("CONSOLE_ERROR", message.text());
+    if (message.type() === "error") consoleErrors.push(message.text());
   });
 
   await page.goto("/login");
@@ -30,7 +32,20 @@ test("student reports an issue with AI draft and tracks it", async ({ page }) =>
     page.getByText("Could not submit your report. Please try again.")
   ).toBeHidden();
 
-  await expect(page).toHaveURL(/\/dashboard\/complaints\/COMP-/);
+  await expect
+    .poll(
+      () => ({
+        url: page.url(),
+        pageErrors: [...pageErrors],
+        consoleErrors: [...consoleErrors],
+      }),
+      { timeout: 5000 }
+    )
+    .toEqual({
+      url: expect.stringMatching(/\/dashboard\/complaints\/COMP-/),
+      pageErrors: [],
+      consoleErrors: [],
+    });
   await expect(page.getByRole("heading", { name: "Water leakage in restroom" })).toBeVisible();
   await expect(page.getByText("Submitted via quick report")).toBeVisible();
 
