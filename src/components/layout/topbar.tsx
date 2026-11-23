@@ -264,9 +264,14 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
               You will need to sign in again to access your workspace.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void handleLogout()}>
+          <AlertDialogFooter className="gap-2 sm:space-x-0">
+            <AlertDialogCancel className="mt-0 border border-white/10 bg-white/[0.04] text-foreground hover:bg-white/[0.08] hover:text-foreground">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => void handleLogout()}
+              className="border border-[#FF647C]/40 bg-[#FF647C]/15 text-[#FF647C] hover:bg-[#FF647C]/25 hover:text-[#FF647C]"
+            >
               Sign out
             </AlertDialogAction>
           </AlertDialogFooter>

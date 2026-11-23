@@ -74,6 +74,17 @@ interface AppContextValue extends AppState {
     staffName: string
   ) => void;
   updateComplaintPriority: (id: string, priority: Complaint["priority"]) => void;
+  saveComplaintManagement: (
+    id: string,
+    changes: {
+      departmentId?: string;
+      assignedStaffId?: string;
+      assignedStaffName?: string;
+      status?: ComplaintStatus;
+      priority?: Complaint["priority"];
+      note?: string;
+    }
+  ) => void;
   addDepartment: (dept: Department) => void;
   updateDepartment: (id: string, dept: Partial<Department>) => void;
   deleteDepartment: (id: string) => void;
@@ -565,6 +576,71 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [complaints, runPersist]
   );
 
+  const saveComplaintManagement = useCallback(
+    (
+      id: string,
+      changes: {
+        departmentId?: string;
+        assignedStaffId?: string;
+        assignedStaffName?: string;
+        status?: ComplaintStatus;
+        priority?: Complaint["priority"];
+        note?: string;
+      }
+    ) => {
+      const existing = complaints.find((complaint) => complaint.id === id);
+      if (!existing) return;
+
+      const now = new Date().toISOString();
+      const nextStatus = changes.status ?? existing.status;
+      const timeline = [...existing.timeline];
+
+      if (
+        changes.note ||
+        nextStatus !== existing.status ||
+        changes.assignedStaffName !== undefined
+      ) {
+        const note =
+          changes.note ||
+          (nextStatus !== existing.status
+            ? `Status changed to ${nextStatus}`
+            : `Assigned to ${changes.assignedStaffName}`);
+
+        timeline.push({
+          id: createLocalId("update"),
+          complaintId: id,
+          status: nextStatus,
+          note,
+          createdAt: now,
+          author: "Admin User",
+          authorRole: "admin",
+        });
+      }
+
+      const updated: Complaint = {
+        ...existing,
+        ...(changes.departmentId !== undefined ? { departmentId: changes.departmentId } : {}),
+        ...(changes.assignedStaffId !== undefined
+          ? { assignedStaffId: changes.assignedStaffId }
+          : {}),
+        ...(changes.assignedStaffName !== undefined
+          ? { assignedStaffName: changes.assignedStaffName }
+          : {}),
+        status: nextStatus,
+        priority: changes.priority ?? existing.priority,
+        updatedAt: now,
+        ...(changes.note ? { resolutionNotes: changes.note } : {}),
+        timeline,
+      };
+
+      setComplaints((previous) =>
+        previous.map((complaint) => (complaint.id === id ? updated : complaint))
+      );
+      runPersist(() => persistComplaint(updated));
+    },
+    [complaints, runPersist]
+  );
+
   const addDepartment = useCallback(
     (dept: Department) => {
       setDepartments((prev) => [...prev, dept]);
@@ -773,6 +849,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addWorkNote,
     assignComplaint,
     updateComplaintPriority,
+    saveComplaintManagement,
     addDepartment,
     updateDepartment,
     deleteDepartment,

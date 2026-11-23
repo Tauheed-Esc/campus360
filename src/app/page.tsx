@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useApp } from "@/contexts/AppContext";
 import { Activity3D } from "@/components/landing/activity-3d";
 import { AutoScrollButton } from "@/components/landing/auto-scroll-button";
 import { CampusHero } from "@/components/landing/campus-hero";
@@ -13,9 +15,28 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { startLandingScroll } from "@/lib/landing-scroll";
 
 export default function Home() {
+  const router = useRouter();
   const reduced = useReducedMotion();
+  const { currentUser, authLoading } = useApp();
 
-  useEffect(() => startLandingScroll(reduced), [reduced]);
+  useEffect(() => {
+    if (!authLoading && currentUser) {
+      router.replace("/dashboard");
+    }
+  }, [authLoading, currentUser, router]);
+
+  useEffect(() => {
+    if (authLoading || currentUser) return;
+    return startLandingScroll(reduced);
+  }, [authLoading, currentUser, reduced]);
+
+  if (authLoading || currentUser) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-black text-white">
+        <p className="caption-4 text-[#9B9B9B]">Opening your workspace...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black text-white">

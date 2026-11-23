@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Filter, ArrowUpDown, Plus, FileText, MapPin, User, Building2, MessageSquare, Upload, Check, X } from "lucide-react";
 import { getStatusColor, getPriorityColor, formatDate, timeAgo } from "@/lib/constants";
+import { demoDepartments } from "@/lib/demo-data";
 import type { ComplaintStatus, Department, Priority, Profile } from "@/lib/types";
 
 const CATEGORIES = [
@@ -43,7 +45,7 @@ const STATUSES = [
 
 export default function AllComplaintsPage() {
   const router = useRouter();
-  const { complaints, departments, profiles, updateComplaintStatus, addNotification, assignComplaint, updateComplaintPriority } = useApp();
+  const { complaints, departments, profiles, saveComplaintManagement } = useApp();
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("");
@@ -230,9 +232,7 @@ export default function AllComplaintsPage() {
             departments={departments}
             profiles={profiles}
             onClose={() => setSelectedComplaint(null)}
-            onStatusChange={updateComplaintStatus}
-            onAssign={assignComplaint}
-            onPriorityChange={updateComplaintPriority}
+            onSave={saveComplaintManagement}
           />
         )}
       </div>
@@ -245,17 +245,23 @@ function ComplaintDetailModal({
   departments,
   profiles,
   onClose,
-  onStatusChange,
-  onAssign,
-  onPriorityChange,
+  onSave,
 }: {
   complaint: any;
   departments: Department[];
   profiles: Profile[];
   onClose: () => void;
-  onStatusChange: (id: string, status: any, note?: string, author?: string, authorRole?: any) => void;
-  onAssign: (id: string, departmentId: string, staffId: string, staffName: string) => void;
-  onPriorityChange: (id: string, priority: any) => void;
+  onSave: (
+    id: string,
+    changes: {
+      departmentId?: string;
+      assignedStaffId?: string;
+      assignedStaffName?: string;
+      status?: ComplaintStatus;
+      priority?: Priority;
+      note?: string;
+    }
+  ) => void;
 }) {
   const [status, setStatus] = useState<ComplaintStatus>(complaint.status);
   const [priority, setPriority] = useState(complaint.priority);
@@ -263,24 +269,50 @@ function ComplaintDetailModal({
   const [staffId, setStaffId] = useState(complaint.assignedStaffId || "");
   const [note, setNote] = useState("");
 
+  const departmentOptions = departments.length ? departments : demoDepartments;
+  const staffOptions = useMemo(() => {
+    const realStaff = profiles
+      .filter((profile) => profile.role === "staff")
+      .map((profile) => ({ id: profile.id, name: profile.name }));
+    if (realStaff.length) return realStaff;
+
+    return Array.from(new Set(departmentOptions.map((department) => department.head).filter(Boolean)))
+      .map((name) => ({
+        id: `staff-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name,
+      }));
+  }, [departmentOptions, profiles]);
+
+  const assignmentChanged =
+    departmentId !== (complaint.departmentId || "") ||
+    staffId !== (complaint.assignedStaffId || "");
+  const assignmentReady = Boolean(departmentId && staffId);
+  const hasChanges =
+    status !== complaint.status ||
+    priority !== complaint.priority ||
+    assignmentChanged ||
+    note.trim().length > 0;
+
   const statusColor = getStatusColor(status);
   const priorityColor = getPriorityColor(priority);
 
-  const handleAssign = () => {
-    if (departmentId && staffId) {
-      const staffName = profiles.find((p) => p.id === staffId)?.name || staffId;
-      onAssign(complaint.id, departmentId, staffId, staffName);
-    }
-  };
+  const handleSave = () => {
+    const staffName = staffOptions.find((person) => person.id === staffId)?.name;
 
-  const handleStatusChange = (newStatus: ComplaintStatus) => {
-    onStatusChange(complaint.id, newStatus, note, "Admin User", "admin");
-    setStatus(newStatus);
-  };
+    onSave(complaint.id, {
+      ...(assignmentChanged && assignmentReady
+        ? {
+            departmentId,
+            assignedStaffId: staffId,
+            assignedStaffName: staffName || staffId,
+          }
+        : {}),
+      ...(status !== complaint.status ? { status } : {}),
+      ...(priority !== complaint.priority ? { priority } : {}),
+      ...(note.trim() ? { note: note.trim() } : {}),
+    });
 
-  const handlePriorityChange = (newPriority: Priority) => {
-    onPriorityChange(complaint.id, newPriority);
-    setPriority(newPriority);
+    onClose();
   };
 
   return (
@@ -346,7 +378,7 @@ function ComplaintDetailModal({
                   <SelectValue placeholder="Select department" />
                 </SelectTrigger>
                 <SelectContent>
-                  {departments.map((d) => (
+                  {departmentOptions.map((d) => (
                     <SelectItem key={d.id} value={d.id}>
                       {d.name}
                     </SelectItem>
@@ -361,13 +393,11 @@ function ComplaintDetailModal({
                   <SelectValue placeholder="Select staff" />
                 </SelectTrigger>
                 <SelectContent>
-                  {profiles
-                    .filter((p) => p.role === "staff")
-                    .map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
+                  {staffOptions.map((person) => (
+                    <SelectItem key={person.id} value={person.id}>
+                      {person.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -377,7 +407,7 @@ function ComplaintDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs text-muted-foreground/70 mb-1">Status</label>
-              <Select value={status} onValueChange={(v) => handleStatusChange(v as ComplaintStatus)}>
+              <Select value={status} onValueChange={(v) => setStatus(v as ComplaintStatus)}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -392,7 +422,7 @@ function ComplaintDetailModal({
             </div>
             <div>
               <label className="block text-xs text-muted-foreground/70 mb-1">Priority</label>
-              <Select value={priority} onValueChange={(v) => handlePriorityChange(v as Priority)}>
+              <Select value={priority} onValueChange={(v) => setPriority(v as Priority)}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -407,35 +437,33 @@ function ComplaintDetailModal({
             </div>
           </div>
 
+          {/* Note */}
+          <div>
+            <label className="block text-xs text-muted-foreground/70 mb-1">
+              Management note <span className="font-normal">(optional)</span>
+            </label>
+            <Textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Add a short note for the timeline..."
+              rows={2}
+            />
+          </div>
+
           {/* Actions */}
-          <div className="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-4 border-t border-white/10">
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              Cancel
+            </Button>
             <Button
               variant="gradient"
               size="sm"
-              onClick={handleAssign}
-              disabled={!departmentId || !staffId}
+              onClick={handleSave}
+              disabled={!hasChanges || (assignmentChanged && !assignmentReady)}
               className="gap-2"
             >
               <Check className="h-4 w-4" />
-              Assign
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleStatusChange("In Progress")}
-              className="gap-2"
-            >
-              <Check className="h-4 w-4" />
-              Mark In Progress
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleStatusChange("Resolved")}
-              className="gap-2"
-            >
-              <Check className="h-4 w-4" />
-              Mark Resolved
+              Done
             </Button>
           </div>
         </div>
