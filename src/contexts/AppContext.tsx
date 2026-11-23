@@ -7,6 +7,7 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useRef,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { profileFromAuthUser } from "@/lib/auth-profile";
@@ -106,8 +107,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [preferences, setPreferences] = useState<NotificationPreferences>(
     DEFAULT_PREFERENCES
   );
+  const demoSessionRef = useRef(false);
 
   const updateCurrentRole = useCallback((role: Role | null) => {
+    demoSessionRef.current = Boolean(role);
     setCurrentRole(role);
     setIsGuest(false);
     setAuthLoading(false);
@@ -131,6 +134,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const loadSessionProfile = async (user: import("@supabase/supabase-js").User | null) => {
       if (!user) {
+        if (demoSessionRef.current) return;
         if (active) {
           setCurrentRole(null);
           setCurrentUserId(null);
@@ -140,6 +144,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      demoSessionRef.current = false;
       const isAdminEmail = isAdminAllowlistEmail(user.email);
 
       if (!isKitswEmail(user.email) && !isAdminEmail) {

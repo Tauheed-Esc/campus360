@@ -110,6 +110,8 @@ export function AuthPanel({ mode }: { mode: Mode }) {
 
       <main
         id="auth-main"
+        data-testid="auth-panel"
+        data-auth-ready={authLoading ? "false" : "true"}
         className="mx-auto grid max-w-6xl gap-8 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-12"
       >
         <section className="max-w-xl">
