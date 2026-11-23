@@ -243,6 +243,19 @@
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
+  html.compact-mode main {
+    font-size: 0.95rem;
+  }
+  html.compact-mode main [class*="gap-6"] {
+    gap: 1rem !important;
+  }
+  html.compact-mode main [class*="p-6"] {
+    padding: 1rem !important;
+  }
+  html.compact-mode main .glass-card {
+    box-shadow: none;
+  }
+
   html:not(.dark) input,
   html:not(.dark) textarea,
   html:not(.dark) [role="combobox"] {

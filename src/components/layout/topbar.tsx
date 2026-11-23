@@ -11,7 +11,7 @@ import {
   MagnifyingGlass,
   SignOut,
   Gear,
-  User,
+  UserCircle,
   WarningCircle,
   ArrowsClockwise,
   Wrench,
@@ -235,8 +235,8 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
                 </span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-white/5" />
-              <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
-                <User size={16} aria-hidden="true" />
+              <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
+                <UserCircle size={16} aria-hidden="true" />
                 Profile
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>

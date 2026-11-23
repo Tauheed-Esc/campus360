@@ -48,7 +48,7 @@ const STATUSES = [
 
 export default function StaffDashboard() {
   const router = useRouter();
-  const { currentUser, tasks, complaints, updateTaskStatus, addWorkNote } = useApp();
+  const { currentUser, tasks, complaints, updateTaskStatus, addWorkNote, settings } = useApp();
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("");
   const [filterPriority, setFilterPriority] = useState<string>("");
@@ -56,9 +56,10 @@ export default function StaffDashboard() {
   const [workNote, setWorkNote] = useState("");
 
   const myTasks = useMemo(() => {
+    if (!settings.staffOnlyMyTasks) return tasks;
     if (!currentUser) return [];
     return tasks.filter((t) => t.staffId === currentUser.id);
-  }, [tasks, currentUser]);
+  }, [tasks, currentUser, settings.staffOnlyMyTasks]);
 
   const stats = useMemo(() => {
     const total = myTasks.length;

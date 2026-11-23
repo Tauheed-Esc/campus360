@@ -14,6 +14,13 @@ import { profileFromAuthUser } from "@/lib/auth-profile";
 import { isAdminAllowlistEmail, isKitswEmail } from "@/lib/kitsw-email";
 import { createGuestWorkspace } from "@/lib/guest-demo-data";
 import { readCachedTheme, writeCachedTheme } from "@/lib/theme-storage";
+import {
+  DEFAULT_USER_SETTINGS,
+  loadLocalSettings,
+  normalizeSettings,
+  saveLocalSettings,
+  type UserSettings,
+} from "@/lib/settings";
 import { createLocalId } from "@/lib/utils";
 import {
   deleteDepartmentRecord,
@@ -92,12 +99,14 @@ interface AppContextValue extends AppState {
   updateProfile: (id: string, profile: Partial<Profile>) => Promise<void>;
   deleteProfile: (id: string) => void;
   updatePreferences: (prefs: Partial<NotificationPreferences>) => Promise<void>;
+  updateSettings: (changes: Partial<UserSettings>) => Promise<void>;
   uploadAvatar: (file: File) => Promise<void>;
   refreshWorkspace: () => Promise<void>;
   currentUser: Profile | null;
   authLoading: boolean;
   isGuest: boolean;
   preferences: NotificationPreferences;
+  settings: UserSettings;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -120,12 +129,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [preferences, setPreferences] = useState<NotificationPreferences>(
     DEFAULT_PREFERENCES
   );
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_USER_SETTINGS);
   const demoSessionRef = useRef(false);
 
   const updateCurrentRole = useCallback((role: Role | null) => {
     demoSessionRef.current = Boolean(role);
     setCurrentRole(role);
     setIsGuest(false);
+    if (!role) setSettings(DEFAULT_USER_SETTINGS);
     setAuthLoading(false);
   }, []);
 
@@ -172,7 +183,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [currentUserId, isGuest]);
 
   useEffect(() => {
-    if (isGuest || isLocalAccountId(currentUserId)) return;
+    if (!settings.autoRefresh || isGuest || isLocalAccountId(currentUserId)) return;
 
     const reload = () => void refreshWorkspace();
     const onVisibility = () => {
@@ -185,7 +196,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("focus", reload);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [currentUserId, isGuest, refreshWorkspace]);
+  }, [currentUserId, isGuest, refreshWorkspace, settings.autoRefresh]);
 
   useEffect(() => {
     let active = true;
@@ -197,6 +208,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setCurrentRole(null);
           setCurrentUserId(null);
           setIsGuest(false);
+          setSettings(DEFAULT_USER_SETTINGS);
           setAuthLoading(false);
         }
         return;
@@ -228,6 +240,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setTasks(guest.tasks);
           setNotifications(guest.notifications);
           setPreferences(guest.preferences);
+          setSettings(loadLocalSettings(guest.profile.id));
           setCurrentUserId(guest.profile.id);
           setCurrentRole("student");
           setIsGuest(true);
@@ -250,6 +263,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         .select("notifications_enabled, email_notifications, sms_notifications, push_notifications, theme")
         .eq("user_id", user.id)
         .maybeSingle();
+
+      const { data: storedSettings } = await supabase
+        .from("user_settings")
+        .select("settings")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      setSettings(
+        storedSettings
+          ? normalizeSettings(storedSettings.settings as Partial<UserSettings>)
+          : DEFAULT_USER_SETTINGS
+      );
 
       if (storedPreferences) {
         setPreferences({
@@ -688,6 +713,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [persistGuestWorkspace]);
 
   useEffect(() => {
+    if (!currentUser) return;
+    if (isLocalAccountId(currentUser.id)) {
+      setSettings(loadLocalSettings(currentUser.id));
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser || !isLocalAccountId(currentUser.id)) return;
+    saveLocalSettings(currentUser.id, settings);
+  }, [currentUser, settings]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("compact-mode", settings.compactMode);
+  }, [settings.compactMode]);
+
+  useEffect(() => {
     if (authLoading) return;
 
     if (!currentUser) {
@@ -776,6 +817,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [currentUser, preferences]
   );
 
+  const updateSettings = useCallback(
+    async (changes: Partial<UserSettings>) => {
+      const next = normalizeSettings({ ...settings, ...changes });
+      setSettings(next);
+
+      if (!currentUser) return;
+
+      if (isLocalAccountId(currentUser.id)) {
+        saveLocalSettings(currentUser.id, next);
+        return;
+      }
+
+      const { error } = await supabase.from("user_settings").upsert(
+        {
+          user_id: currentUser.id,
+          settings: next,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+
+      if (error) console.error("Campus360 settings update failed:", error.message);
+    },
+    [currentUser, settings]
+  );
+
   const uploadAvatar = useCallback(
     async (file: File) => {
       if (!currentUser) return;
@@ -861,6 +928,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     isGuest,
     preferences,
     updatePreferences,
+    settings,
+    updateSettings,
     uploadAvatar,
     refreshWorkspace,
   };

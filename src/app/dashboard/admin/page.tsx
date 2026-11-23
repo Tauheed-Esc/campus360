@@ -23,7 +23,7 @@ import type { ComplaintStatus, Priority } from "@/lib/types";
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const { complaints, departments, tasks, analytics, profiles } = useApp();
+  const { complaints, departments, tasks, analytics, profiles, settings } = useApp();
 
   const stats = useMemo(() => {
     const total = complaints.length;
@@ -139,7 +139,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* Critical Alerts */}
-        {stats.critical > 0 && (
+        {settings.adminShowCriticalAlerts && stats.critical > 0 && (
           <Card className="glass-card p-4 mb-6 border-[#FF647C]/20">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-xl bg-[#FF647C]/10 border border-[#FF647C]/20 flex items-center justify-center">
@@ -158,44 +158,46 @@ export default function AdminDashboard() {
         )}
 
         {/* Recent Activity */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[#7865FF]" />
-              Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {recentActivity.map((update) => (
-                <div
-                  key={update.activityKey}
-                  className="flex items-start gap-3 p-2 rounded-xl bg-white/[0.02] border border-white/[0.06]"
-                >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground">
-                      {update.note}
-                    </p>
-                    <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-                      {update.complaintId} · {update.author} · {timeAgo(update.createdAt)}
-                    </p>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] font-medium"
-                    style={{
-                      color: getStatusColor(update.status),
-                      borderColor: `${getStatusColor(update.status)}40`,
-                      background: `${getStatusColor(update.status)}15`,
-                    }}
+        {settings.adminShowSystemActivity && (
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Activity className="h-4 w-4 text-[#7865FF]" />
+                Recent Activity
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {recentActivity.map((update) => (
+                  <div
+                    key={update.activityKey}
+                    className="flex items-start gap-3 p-2 rounded-xl bg-white/[0.02] border border-white/[0.06]"
                   >
-                    {update.status}
-                  </Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground">
+                        {update.note}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+                        {update.complaintId} · {update.author} · {timeAgo(update.createdAt)}
+                      </p>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-medium"
+                      style={{
+                        color: getStatusColor(update.status),
+                        borderColor: `${getStatusColor(update.status)}40`,
+                        background: `${getStatusColor(update.status)}15`,
+                      }}
+                    >
+                      {update.status}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">

@@ -107,7 +107,7 @@ const buildingOptions = ["Near my location", ...BUILDINGS];
 
 export function QuickReport() {
   const router = useRouter();
-  const { currentUser, complaints, addComplaint, addNotification, isGuest } = useApp();
+  const { currentUser, complaints, addComplaint, addNotification, isGuest, settings } = useApp();
   const userId = currentUser?.id ?? "anonymous";
 
   const [step, setStep] = useState<"capture" | "review">("capture");
@@ -476,9 +476,11 @@ export function QuickReport() {
                           placeholder="e.g. water leakage in restroom"
                         />
                       </FormControl>
-                      <p className="text-xs text-muted-foreground/70">
-                        Don&apos;t worry about category, priority, or perfect wording.
-                      </p>
+                      {settings.showQuickReportHints && (
+                        <p className="text-xs text-muted-foreground/70">
+                          Don&apos;t worry about category, priority, or perfect wording.
+                        </p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}

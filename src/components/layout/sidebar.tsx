@@ -12,6 +12,7 @@ import {
   ListChecks,
   PlusCircle,
   UsersThree,
+  UserCircle,
   Wrench,
   Buildings,
   FolderOpen,
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { label: "Analytics", href: "/dashboard/analytics", icon: <ChartBar size={20} />, roles: ["admin"] },
   { label: "Departments", href: "/dashboard/departments", icon: <Buildings size={20} />, roles: ["admin"] },
   { label: "Team management", href: "/dashboard/team", icon: <UsersThree size={20} />, roles: ["admin"] },
+  { label: "Profile", href: "/dashboard/profile", icon: <UserCircle size={20} />, roles: ["student", "staff", "admin"] },
   { label: "Settings", href: "/dashboard/settings", icon: <Gear size={20} />, roles: ["student", "staff", "admin"] },
   { label: "Help and support", href: "/dashboard/help", icon: <Question size={20} />, roles: ["student", "staff", "admin"] },
 ];
