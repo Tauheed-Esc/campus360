@@ -64,17 +64,16 @@ import { SuggestionField } from "./suggestion-field";
 
 const captureSchema = z
   .object({
-    rawReport: z.string().trim().max(500, "Keep your note under 500 characters.").optional().default(""),
-    building: z.string().optional().default(""),
-    floor: z.string().optional().default(""),
+    rawReport: z.string().trim().max(500, "Keep your note under 500 characters."),
+    building: z.string(),
+    floor: z.string(),
     photo: z
       .object({ name: z.string(), dataUrl: z.string() })
       .nullable()
       .optional(),
   })
   .refine(
-    (data) =>
-      (data.rawReport?.trim().length ?? 0) >= 3 || Boolean(data.photo) || Boolean(data.building),
+    (data) => data.rawReport.trim().length >= 3 || Boolean(data.photo) || Boolean(data.building),
     {
       message: "Add a few words, a photo, or a location so the team knows what to look for.",
       path: ["rawReport"],
